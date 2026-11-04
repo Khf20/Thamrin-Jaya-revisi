@@ -3,6 +3,11 @@
 // plain stacked sections; this script opts into the 3D scene by adding .is-3d.
 const DEPTH = 1700;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+// The 3D scroll-jacking scene assumes a tall desktop viewport; on narrow screens each layer's
+// DEPTH slot outlives the visible scroll area, leaving long blank gaps between units. Keep the
+// plain stacked server-rendered markup there instead of opting into .is-3d. (`pointer: fine` was
+// considered too, but it's unreliable across real laptops/hybrid devices, so width alone decides.)
+const supportsJourney3D = matchMedia('(min-width: 821px)');
 
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
@@ -89,6 +94,29 @@ function initJourney(journey) {
     addEventListener('resize', schedule);
 }
 
-if (!reducedMotion.matches) {
+if (!reducedMotion.matches && supportsJourney3D.matches) {
     document.querySelectorAll('[data-journey]').forEach(initJourney);
+}
+
+// Collage produk di hero: tiap item bergeser dengan kedalaman berbeda saat scroll (tidak bereaksi pada kursor).
+function initCollage(intro) {
+    const items = [...intro.querySelectorAll('[data-depth]')];
+    let pending = false;
+
+    function render() {
+        pending = false;
+        const top = intro.getBoundingClientRect().top;
+        items.forEach(item => {
+            const depth = Number(item.dataset.depth);
+            item.style.setProperty('--ty', `${(-top * depth * 0.14).toFixed(1)}px`);
+        });
+    }
+
+    const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(render); } };
+    addEventListener('scroll', schedule, { passive: true });
+    schedule();
+}
+
+if (!reducedMotion.matches && supportsJourney3D.matches) {
+    document.querySelectorAll('[data-collage]').forEach(collage => initCollage(collage.closest('.journey-intro')));
 }

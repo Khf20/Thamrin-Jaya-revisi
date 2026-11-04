@@ -8,8 +8,20 @@ $lastWord = count($words) > 1 ? array_pop($words) : null;
 @endphp
 <div class="journey-section" id="{{ $sectionAnchor ?? $section->key }}">
 @if($preview && !$section->is_active)<p class="demo-note shell">Section nonaktif</p>@endif
-<div class="journey-intro"><div>
-<div class="eyebrow"><span class="journey-cmyk" aria-hidden="true"></span> {{ $site->resolvedName() }}</div>
+<div class="journey-intro">
+@php
+$collage = [
+    ['tipping-paper-cut', 9, 34, 17, -10, .9, 0], ['splicing-cut', 6, 66, 18, 8, 1.2, 1], ['cigarette-filter-cut', 21, 86, 15, -14, .6, 2],
+    ['mesin-flexografis-cut', 30, 12, 20, -6, 1, 1], ['tm-mk8', 87, 20, 20, 7, 1.1, 0], ['koper-cut', 92, 56, 11, 9, .9, 2],
+    ['tm-boxer', 80, 84, 14, -5, 1.3, 1], ['jersey-cut', 41, 88, 14, 6, .7, 0], ['mesin-die-cut-cut', 70, 8, 15, 12, .5, 2],
+    ['cigarette-rods-cut', 61, 90, 13, -9, .8, 1], ['tm-wrapper', 13, 8, 15, 5, .5, 2], ['mesin-rotogravure-cut', 55, 4, 16, -4, .6, 0],
+    ['cc-flexo', 96, 90, 12, -8, .4, 2], ['sticker', 3, 90, 10, 10, .4, 1],
+];
+$photoTiles = ['cc-flexo', 'sticker'];
+@endphp
+<div class="journey-collage" data-collage aria-hidden="true">@foreach($collage as [$file, $x, $y, $w, $rotate, $depth, $layer])<span class="jc-item jc-l{{ $layer }}" style="--x:{{ $x }}%;--y:{{ $y }}%;--w:{{ $w }};--r:{{ $rotate }}deg;--d:{{ $depth }};--delay:-{{ ($loop->index * 1.7) % 9 }}s" data-depth="{{ $depth }}"><img @class(['is-photo' => in_array($file, $photoTiles, true)]) src="{{ asset('images/products/'.$file.'.webp') }}" alt="" loading="lazy" decoding="async"></span>@endforeach</div>
+<div class="journey-intro-copy">
+@if($journeyLogo = \App\Actions\Cms\MediaManager::url($site->logo_path))<img class="journey-logo-mark" src="{{ $journeyLogo }}" alt="{{ $site->logo_alt ?: $site->resolvedName() }}" width="96" height="96">@else<div class="eyebrow"><span class="journey-cmyk" aria-hidden="true"></span> {{ $site->resolvedName() }}</div>@endif
 <{{ $headingTag }}>{{ implode(' ', $words) }}@if($lastWord) <em>{{ $lastWord }}</em>@endif</{{ $headingTag }}>
 @if($section->subtitle)<p>{{ $section->subtitle }}</p>@endif
 @if($total)<ul class="journey-chips" aria-label="Unit bisnis">@foreach($records as $unit)<li>{{ $unit->short_name }}</li>@endforeach</ul>@endif

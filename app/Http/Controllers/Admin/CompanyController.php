@@ -62,8 +62,18 @@ class CompanyController extends Controller
     public function edit(Company $company): View
     {
         Gate::authorize('update', $company);
+        $company->load('site')->loadCount(['products', 'pillars', 'processSteps']);
 
-        return view('admin.company', ['company' => $company->load('site')->loadCount(['products', 'pillars', 'processSteps'])]);
+        $heroItem = null;
+        $clientsSection = null;
+        if ($site = $company->site) {
+            $homePage = $site->pages()->where('slug', 'home')->first();
+            $heroSection = $homePage?->sections()->where('type', 'carousel')->first();
+            $heroItem = $heroSection?->items()->orderBy('sort_order')->first()?->setRelation('section', $heroSection->setRelation('page', $homePage));
+            $clientsSection = $homePage?->sections()->where('type', 'clients')->first()?->setRelation('page', $homePage);
+        }
+
+        return view('admin.company', ['company' => $company, 'heroItem' => $heroItem, 'clientsSection' => $clientsSection]);
     }
 
     public function update(CompanyRequest $request, Company $company): RedirectResponse

@@ -10,7 +10,7 @@
 @if($item->body)<p class="cms-hero-lead cms-copy">{{ $item->body }}</p>@endif
 @if($link = $content->link($item->link_url, $page, $preview))<div class="cms-hero-actions"><a class="button" href="{{ $link }}">{{ $item->link_label ?: 'Selengkapnya' }} <span aria-hidden="true">→</span></a></div>@endif
 </div>
-@php($image = \App\Actions\Cms\MediaManager::url($item->image_path))
+@php($image = \App\Actions\Cms\MediaManager::url($item->image_path) ?: \App\Actions\Cms\MediaManager::url($company?->banner_path))
 @php($illustration = $company && in_array($company->illustration, ['boxes', 'carton', 'pouch', 'machine', 'rolls', 'print'], true) ? asset('images/'.$company->illustration.'.svg') : null)
 @if($image || $illustration)<div class="shell cms-hero-visual"><img class="cms-hero-image" src="{{ $image ?: $illustration }}" alt="{{ $image ? ($item->image_alt ?: $item->title) : 'Ilustrasi bidang '.$company->sector }}" @if(!$loop->first) loading="lazy" @endif>@if(!$image)<span class="cms-image-label">Ilustrasi bidang</span>@endif</div>@endif
 </div>

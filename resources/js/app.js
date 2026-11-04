@@ -1,4 +1,5 @@
 import './journey';
+import './showcase';
 
 const menuToggle = document.querySelector('[data-menu-toggle]');
 const navigation = document.querySelector('#navigation');
@@ -68,3 +69,17 @@ document.querySelectorAll('form[data-confirm]').forEach(form => {
 });
 
 import './subsidiary';
+
+// Panel kontak WhatsApp: tombol mengambang membuka daftar nomor.
+document.querySelectorAll('[data-wa-widget]').forEach(widget => {
+    const toggle = widget.querySelector('[data-wa-toggle]');
+    const panel = widget.querySelector('.wa-panel');
+    const setOpen = open => {
+        panel.hidden = !open;
+        toggle.setAttribute('aria-expanded', String(open));
+    };
+    toggle.addEventListener('click', () => setOpen(panel.hidden));
+    widget.querySelector('[data-wa-close]')?.addEventListener('click', () => { setOpen(false); toggle.focus(); });
+    document.addEventListener('click', event => { if (!widget.contains(event.target)) setOpen(false); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) { setOpen(false); toggle.focus(); } });
+});

@@ -50,6 +50,7 @@ Route::prefix('admin')->name('admin.')->middleware([PrivateAdminResponse::class,
 foreach (['about-us', 'services', 'contact'] as $slug) {
     Route::get('/'.$slug, [DynamicPortalController::class, 'groupPage'])->defaults('pageSlug', $slug)->name('group.'.$slug);
 }
+Route::get('/products/{service:slug}', [DynamicPortalController::class, 'showcase'])->name('group.showcase');
 Route::get('/pages/{pageSlug}', [DynamicPortalController::class, 'groupPage'])->name('group.page');
 Route::get('/home', [DynamicPortalController::class, 'groupPage'])->defaults('pageSlug', 'home')->name('group.home-alias');
 Route::post('/inquiries', [PortalController::class, 'groupInquiry'])->middleware('throttle:inquiries')->name('group.inquiry');

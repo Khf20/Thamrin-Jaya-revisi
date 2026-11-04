@@ -223,13 +223,27 @@ class PublicContent
             return [];
         }
         $items = $menu->items()->with(['page.site.company', 'service'])->get();
-        $build = function (?int $parent, array $visited = []) use (&$build, $items, $site, $preview): array {
+        $holdingServices = $site->company_id === null ? $this->services($site)->keyBy('id') : collect();
+        $build = function (?int $parent, array $visited = []) use (&$build, $items, $site, $preview, $holdingServices): array {
             if (count($visited) >= 3) {
                 return [];
             }
             $nodes = [];
             foreach ($items->where('parent_id', $parent) as $item) {
                 if ((! $preview && ! $item->is_active) || in_array($item->id, $visited, true)) {
+                    continue;
+                }
+                if ($item->type === 'mega_menu' && $item->service_id && $site->company_id === null) {
+                    $service = $holdingServices->get($item->service_id);
+                    $units = $service?->companies ?? collect();
+                    if ($service && config('showcase.'.$service->slug)) {
+                        $nodes[] = ['label' => $item->label, 'url' => route('group.showcase', $service->slug), 'new_tab' => false, 'children' => []];
+                    } elseif ($units->isNotEmpty()) {
+                        $nodes[] = ['label' => $item->label, 'url' => null, 'new_tab' => false, 'children' => $units->map(fn ($unit): array => [
+                            'label' => $unit->short_name, 'url' => route('company.show', $unit->slug), 'new_tab' => false, 'children' => [],
+                        ])->all()];
+                    }
+
                     continue;
                 }
                 $children = $build($item->id, [...$visited, $item->id]);

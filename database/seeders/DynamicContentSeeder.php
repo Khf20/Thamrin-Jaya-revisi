@@ -75,7 +75,7 @@ class DynamicContentSeeder extends Seeder
             'home' => ['Home', [
                 ['hero', $site->company_id ? 'carousel' : 'gateway', 'Selamat datang', true],
                 ['about', 'about', 'Tentang Kami', true],
-                ['services', 'services', 'Our Service', true],
+                ['services', 'services', 'Our Service', (bool) $site->company_id],
                 ['clients', 'clients', 'Client', false],
                 ['capacity', 'capacity', 'Capacity', false],
                 ['csr', 'csr', 'CSR', false],
@@ -132,6 +132,15 @@ class DynamicContentSeeder extends Seeder
 
         foreach (['header' => 'Navigasi Utama', 'footer' => 'Navigasi Footer'] as $key => $name) {
             $menu = $site->menus()->firstOrCreate(['key' => $key], ['name' => $name]);
+            if ($key === 'header' && ! $site->company_id) {
+                foreach (array_values($services) as $index => $service) {
+                    $menu->items()->firstOrCreate(['key' => 'service-'.$service->slug], [
+                        'service_id' => $service->id, 'label' => $service->name, 'type' => 'mega_menu', 'sort_order' => $index + 1,
+                    ]);
+                }
+
+                continue;
+            }
             foreach ($pages as $slug => $page) {
                 $item = $menu->items()->firstOrCreate(['key' => $slug], [
                     'page_id' => $page->id, 'label' => $page->title,

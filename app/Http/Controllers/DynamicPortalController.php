@@ -6,6 +6,7 @@ use App\Actions\Cms\ContentRegistry;
 use App\Actions\Cms\PublicContent;
 use App\Models\Company;
 use App\Models\Page;
+use App\Models\Service;
 use App\Models\Site;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Response;
@@ -30,6 +31,19 @@ class DynamicPortalController extends Controller
         }
 
         return $this->render($site, $page, $content);
+    }
+
+    public function showcase(Service $service, PublicContent $content): Response
+    {
+        $showcase = config('showcase.'.$service->slug);
+        abort_unless($showcase && $service->is_active, 404);
+        $site = Site::whereNull('company_id')->firstOrFail();
+
+        return response()->view('portal.showcase', [
+            'site' => $site, 'service' => $service, 'showcase' => $showcase, 'units' => $content->services($site)->firstWhere('id', $service->id)?->companies ?? collect(),
+            'headerMenu' => $content->menu($site, 'header', false), 'footerMenu' => $content->menu($site, 'footer', false),
+            'contact' => $site->resolvedContactDetails(),
+        ]);
     }
 
     public function company(Company $company, PublicContent $content): Response
