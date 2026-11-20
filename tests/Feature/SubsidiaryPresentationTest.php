@@ -36,10 +36,10 @@ class SubsidiaryPresentationTest extends TestCase
             ->assertSee('--red:'.$site->primary_color, false)
             ->assertSee('--brand-secondary:'.$site->secondary_color, false)
             ->assertSee($site->logo_path, false)
-            ->assertSee('gp-group-grid', false)->assertDontSee('data-journey', false)
+            ->assertSee('gp-group-grid', false)->assertDontSee('data-unit-grid', false)
             ->assertSee('data-carousel-controls', false)->assertSee('Slide tambahan uji')
             ->assertSee('Foto belum tersedia')->assertSee('Foto proses <uji>')
-            ->assertSee('Contoh proses — belum diverifikasi sebagai proses resmi.')
+            ->assertSee('Contoh proses, belum diverifikasi sebagai proses resmi.')
             ->assertSee('/storage/media/images/'.$slug.'-process.png', false)
             ->assertSee('gp-product-detail-image', false)
             ->assertSee('href="'.route('company.show', $slug).'#cluster-contact-contact"', false)
@@ -81,7 +81,7 @@ class SubsidiaryPresentationTest extends TestCase
         }
         $response->assertSee('Logo belum tersedia')->assertSee('Dokumentasi belum tersedia')->assertSee('Dokumen belum tersedia');
         $this->get(route('company.show', 'multipack'))->assertDontSee('Konten khusus HTE');
-        $this->get('/')->assertOk()->assertSee('data-journey', false)
+        $this->get('/')->assertOk()->assertSee('data-unit-grid', false)
             ->assertDontSee('layout-subsidiary', false)->assertDontSee('gp-group-grid', false);
     }
 }

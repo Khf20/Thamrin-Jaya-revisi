@@ -23,17 +23,17 @@ class GlobalindoDemoContentTest extends TestCase
         $this->seed(GlobalindoDemoContentSeeder::class);
 
         $response = $this->get(route('company.show', 'globalindo'))->assertOk()
-            ->assertSeeInOrder(['id="cluster-home-clients"', 'id="cluster-home-capacity"', 'id="cluster-home-csr"', 'id="cluster-about-us-vision-mission"', 'id="cluster-about-us-certifications"', 'id="cluster-about-us-the-group"', 'id="cluster-contact-map"', 'id="cluster-contact-contact"'], false)
-            ->assertSee('Logo Klien 04 — Demo')->assertSee('Data simulasi')
+            ->assertSeeInOrder(['id="cluster-about-us-vision-mission"', 'id="cluster-home-clients"', 'id="cluster-home-capacity"', 'id="cluster-home-csr"', 'id="cluster-about-us-certifications"', 'id="cluster-about-us-the-group"', 'id="cluster-contact-map"', 'id="cluster-contact-contact"'], false)
+            ->assertSee('Logo Klien 04')->assertSee('Data simulasi')
             ->assertSee('bukan misi resmi Globalindo')->assertSee('Dokumen sertifikasi belum tersedia')
-            ->assertSee('Placeholder peta — bukan lokasi Globalindo.')
+            ->assertSee('Placeholder peta, bukan lokasi Globalindo.')
             ->assertDontSee('maps.google.com', false)->assertDontSee('Lihat sertifikat PDF');
         $this->assertSame($companyBefore, $company->fresh()->getAttributes());
         $this->assertSame($brand, $company->site->fresh()->getAttributes());
         $this->assertSame(18, SectionItem::count());
         preg_match_all('/\bid="([^"]+)"/', $response->getContent(), $ids);
         $this->assertSame($ids[1], array_values(array_unique($ids[1])));
-        $this->get(route('company.show', 'multipack'))->assertDontSee('Logo Klien 01 — Demo')->assertDontSee('Placeholder peta')->assertDontSee('Demo — lokasi perusahaan belum ditentukan.');
+        $this->get(route('company.show', 'multipack'))->assertDontSee('Logo Klien 01')->assertDontSee('Placeholder peta')->assertDontSee('Demo: lokasi perusahaan belum ditentukan.');
     }
 
     public function test_existing_items_are_preserved_and_reseeding_does_not_restore_deleted_demo_or_override_edits(): void
@@ -76,7 +76,7 @@ class GlobalindoDemoContentTest extends TestCase
         $this->assertSame('Nama dari editor', $item->fresh()->title);
         $company->update(['map_query' => 'Lokasi uji']);
         $this->get(route('company.show', 'globalindo'))->assertSee('Nama dari editor')
-            ->assertSee('maps.google.com/maps?q=Lokasi%20uji', false)->assertDontSee('Placeholder peta')->assertDontSee('Demo — lokasi perusahaan belum ditentukan.');
+            ->assertSee('maps.google.com/maps?q=Lokasi%20uji', false)->assertDontSee('Placeholder peta')->assertDontSee('Demo: lokasi perusahaan belum ditentukan.');
     }
 
     public function test_demo_map_is_hidden_when_company_is_no_longer_demo(): void

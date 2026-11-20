@@ -1,5 +1,6 @@
-import './journey';
 import './showcase';
+import './navbar';
+import './portal-hero';
 
 const menuToggle = document.querySelector('[data-menu-toggle]');
 const navigation = document.querySelector('#navigation');

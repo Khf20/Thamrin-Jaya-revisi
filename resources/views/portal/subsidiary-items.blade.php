@@ -19,7 +19,11 @@
 </div>
 @endif
 @if($item->subtitle)<p>{{ $item->subtitle }}</p>@endif
-@if($item->body)<p class="cms-copy">{{ $item->body }}</p>@endif
+@if($item->body)
+@if($subsidiaryLayout && $section->type === 'vision_mission' && str_contains($item->body, "\n"))
+<ul class="gx-list">@foreach(array_values(array_filter(array_map('trim', explode("\n", $item->body)))) as $line)<li>{{ $line }}</li>@endforeach</ul>
+@else<p class="cms-copy">{{ $item->body }}</p>@endif
+@endif
 @if($item->occurred_on)<time datetime="{{ $item->occurred_on->format('Y-m-d') }}">{{ $item->occurred_on->format('d M Y') }}</time>@endif
 @if($section->type === 'certifications')
 @if($issuer = $item->settings['issuer'] ?? null)<p>{{ $issuer }}</p>@endif

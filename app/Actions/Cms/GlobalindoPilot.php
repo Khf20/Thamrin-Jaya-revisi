@@ -10,7 +10,7 @@ use RuntimeException;
 
 class GlobalindoPilot
 {
-    public const DEMO_MAP_SUBTITLE = 'Demo — lokasi perusahaan belum ditentukan.';
+    public const DEMO_MAP_SUBTITLE = 'Demo: lokasi perusahaan belum ditentukan.';
 
     /** @var array<string, list<array{string, string, string, bool}>> */
     public const SECTIONS = [

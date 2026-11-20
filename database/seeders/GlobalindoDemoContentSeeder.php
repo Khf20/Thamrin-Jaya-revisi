@@ -27,25 +27,25 @@ class GlobalindoDemoContentSeeder extends Seeder
                 'home' => [
                     'clients' => array_map(fn (int $number): array => [
                         'key' => 'demo-client-'.$number,
-                        'title' => 'Logo Klien 0'.$number.' — Demo',
+                        'title' => 'Logo Klien 0'.$number,
                     ], range(1, 4)),
                     'capacity' => [
-                        ['key' => 'demo-volume', 'title' => 'Volume produksi — Data simulasi', 'value' => '100.000', 'unit' => 'unit/bulan (simulasi)', 'settings' => ['icon' => 'factory']],
-                        ['key' => 'demo-lines', 'title' => 'Lini produksi — Data simulasi', 'value' => '3', 'unit' => 'lini (simulasi)', 'settings' => ['icon' => 'factory']],
-                        ['key' => 'demo-quality', 'title' => 'Tahap pemeriksaan — Data simulasi', 'value' => '4', 'unit' => 'tahap (simulasi)', 'settings' => ['icon' => 'quality']],
+                        ['key' => 'demo-volume', 'title' => 'Volume produksi (Data simulasi)', 'value' => '100.000', 'unit' => 'unit/bulan (simulasi)', 'settings' => ['icon' => 'factory']],
+                        ['key' => 'demo-lines', 'title' => 'Lini produksi (Data simulasi)', 'value' => '3', 'unit' => 'lini (simulasi)', 'settings' => ['icon' => 'factory']],
+                        ['key' => 'demo-quality', 'title' => 'Tahap pemeriksaan (Data simulasi)', 'value' => '4', 'unit' => 'tahap (simulasi)', 'settings' => ['icon' => 'quality']],
                     ],
                     'csr' => [
-                        ['key' => 'demo-csr-environment', 'title' => 'Demo CSR — Kepedulian lingkungan', 'body' => 'Contoh materi kegiatan: edukasi pemilahan sampah dan penggunaan material secara bertanggung jawab. Ini bukan laporan kegiatan Globalindo. Foto, tanggal, dan rincian kegiatan resmi belum tersedia.'],
-                        ['key' => 'demo-csr-community', 'title' => 'Demo CSR — Berbagi pengetahuan', 'body' => 'Contoh materi kegiatan: pengenalan desain kemasan kepada komunitas. Ini hanya draf untuk meninjau tampilan, bukan klaim kegiatan Globalindo. Dokumentasi resmi belum tersedia.'],
+                        ['key' => 'demo-csr-environment', 'title' => 'Demo CSR: Kepedulian lingkungan', 'body' => 'Contoh materi kegiatan: edukasi pemilahan sampah dan penggunaan material secara bertanggung jawab. Ini bukan laporan kegiatan Globalindo. Foto, tanggal, dan rincian kegiatan resmi belum tersedia.'],
+                        ['key' => 'demo-csr-community', 'title' => 'Demo CSR: Berbagi pengetahuan', 'body' => 'Contoh materi kegiatan: pengenalan desain kemasan kepada komunitas. Ini hanya draf untuk meninjau tampilan, bukan klaim kegiatan Globalindo. Dokumentasi resmi belum tersedia.'],
                     ],
                 ],
                 'about-us' => [
                     'vision-mission' => [
-                        ['key' => 'vision', 'title' => 'Draf Visi — Demo', 'body' => 'Menjadi mitra solusi cetak dan kemasan yang mengutamakan kualitas serta kebutuhan pelanggan. Draf contoh ini belum disetujui perusahaan dan bukan visi resmi Globalindo.'],
-                        ['key' => 'mission', 'title' => 'Draf Misi — Demo', 'body' => "Mengembangkan solusi kemasan sesuai kebutuhan pelanggan.\nMenjaga komunikasi dan perhatian pada mutu pekerjaan.\nMendorong perbaikan proses serta penggunaan material yang bertanggung jawab.\nDraf ini belum disetujui perusahaan dan bukan misi resmi Globalindo."],
+                        ['key' => 'vision', 'title' => 'Draf Visi (Demo)', 'body' => 'Menjadi mitra solusi cetak dan kemasan yang mengutamakan kualitas serta kebutuhan pelanggan. Draf contoh ini belum disetujui perusahaan dan bukan visi resmi Globalindo.'],
+                        ['key' => 'mission', 'title' => 'Draf Misi (Demo)', 'body' => "Mengembangkan solusi kemasan sesuai kebutuhan pelanggan.\nMenjaga komunikasi dan perhatian pada mutu pekerjaan.\nMendorong perbaikan proses serta penggunaan material yang bertanggung jawab.\nDraf ini belum disetujui perusahaan dan bukan misi resmi Globalindo."],
                     ],
                     'certifications' => [
-                        ['key' => 'demo-certificate', 'title' => 'Demo — Dokumen sertifikasi belum tersedia', 'body' => 'Area ini disiapkan untuk sertifikat yang telah diverifikasi. Belum ada klaim sertifikasi, penerbit, nomor, tanggal, atau dokumen resmi. Ganti item ini dan unggah gambar/PDF melalui CMS setelah dokumen tersedia.'],
+                        ['key' => 'demo-certificate', 'title' => 'Demo: Dokumen sertifikasi belum tersedia', 'body' => 'Area ini disiapkan untuk sertifikat yang telah diverifikasi. Belum ada klaim sertifikasi, penerbit, nomor, tanggal, atau dokumen resmi. Ganti item ini dan unggah gambar/PDF melalui CMS setelah dokumen tersedia.'],
                     ],
                 ],
             ];

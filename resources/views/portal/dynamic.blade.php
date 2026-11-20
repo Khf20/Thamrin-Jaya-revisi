@@ -14,7 +14,8 @@ $luminance = function (string $hex): float {
 };
 $onBrand = 1.05 / ($luminance($primary) + .05) >= ($luminance($primary) + .05) / .05 ? '#ffffff' : '#16130f';
 $contactEmail = filter_var($contact['email'] ?? '', FILTER_VALIDATE_EMAIL) ? $contact['email'] : null;
-$footerWhatsapp = preg_match('/^[1-9][0-9]{7,14}$/', $contact['whatsapp'] ?? '') ? $contact['whatsapp'] : null;
+// Every direct WhatsApp button goes to the first shared contact (Pak Cahyo); the 3-number picker is the floating panel only.
+$footerWhatsapp = config('contacts.whatsapp.0.number');
 $socialLinks = collect($site->social_links ?? [])->filter(fn ($url): bool => $url && preg_match('#^https?://#i', $url) && filter_var($url, FILTER_VALIDATE_URL));
 @endphp
 <!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ $title }}</title><meta name="description" content="{{ $description }}"><meta name="theme-color" content="{{ $primary }}"><link rel="canonical" href="{{ $canonicalUrl }}"><meta property="og:title" content="{{ $title }}"><meta property="og:description" content="{{ $description }}"><meta property="og:url" content="{{ $canonicalUrl }}"><meta property="og:type" content="website">
@@ -30,15 +31,38 @@ $socialLinks = collect($site->social_links ?? [])->filter(fn ($url): bool => $ur
 </style></head><body class="cms-public is-{{ $site->appearance() }} theme-{{ $template }}{{ $subsidiaryLayout ? ' layout-subsidiary' : '' }}">
 @if($preview)<div class="cms-preview" role="status">Preview admin — termasuk konten draft/nonaktif. Form pengiriman pesan tidak aktif. <a href="{{ route('admin.sites.pages.edit', [$site, $page]) }}">Kembali ke editor</a></div>@endif
 <a class="skip-link" href="#main">Langsung ke konten</a>
-<header class="cms-header"><div class="shell cms-header-bar"><a class="cms-brand" href="{{ $company ? route('company.show', $company->slug) : route('home') }}">@if($logo = \App\Actions\Cms\MediaManager::url($site->logo_path))<img class="brand-logo" src="{{ $logo }}" alt="{{ $site->logo_alt ?: $site->resolvedName() }}">@else<strong>{{ $site->resolvedName() }}</strong>@endif</a><button type="button" class="cms-menu-toggle" data-menu-toggle aria-controls="navigation" aria-expanded="false" aria-label="Menu"><span></span><span></span></button><nav id="navigation" class="cms-nav" aria-label="Navigasi utama">@include('portal.dynamic-menu', ['nodes' => $headerMenu])</nav></div></header>
+<header class="cms-header"><div class="shell cms-header-bar"><a class="cms-brand" href="{{ $company ? route('company.show', $company->slug) : route('home') }}">@if($logo = \App\Actions\Cms\MediaManager::url($site->logo_path))<img class="brand-logo" src="{{ $logo }}" alt="{{ $site->logo_alt ?: $site->resolvedName() }}">@else<strong>{{ $site->resolvedName() }}</strong>@endif</a><button type="button" class="cms-menu-toggle" data-menu-toggle aria-controls="navigation" aria-expanded="false" aria-label="Menu"><span></span><span></span></button><nav id="navigation" class="cms-nav" aria-label="Navigasi utama">@include('portal.dynamic-menu', ['nodes' => $headerMenu])@if(!$company)<a class="nav-cta" href="{{ $footerWhatsapp ? 'https://wa.me/'.$footerWhatsapp.'?text='.urlencode('Halo '.$site->resolvedName().', saya ingin bertanya lebih lanjut mengenai layanan Anda.') : route('group.contact') }}" @if($footerWhatsapp) target="_blank" rel="noopener noreferrer" @endif><span>Hubungi kami</span><i aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></svg></i></a>@endif</nav></div></header>
 <main id="main">
 @if($company?->is_demo)<p class="cms-demo">Konten contoh · Perlu diverifikasi oleh perusahaan.</p>@endif
 @unless($heroSection)<div class="shell cms-pagehead"><h1>{{ $page->title }}</h1></div>@endunless
 <div class="shell cms-notices"><x-feedback/></div>
 @if($onePage)
-@foreach($clusters as $clusterKey => $entries)
-<div class="cms-cluster cms-cluster-{{ $clusterKey }}" id="cluster-{{ $clusterKey }}">
-@foreach($entries as $entry)
+@php
+$blocks = [];
+foreach ($clusters as $clusterKey => $entries) { $blocks[] = ['key' => $clusterKey, 'id' => 'cluster-'.$clusterKey, 'entries' => $entries]; }
+if ($subsidiaryLayout) {
+    // Globalindo: the product catalogue follows "Tentang Kami" instead of sitting at the end of the page.
+    $byKey = collect($blocks)->keyBy('key');
+    $homeEntries = collect($byKey['home']['entries'] ?? []);
+    $cut = $homeEntries->search(fn ($entry) => $entry['section']->type === 'about');
+    if ($cut !== false && isset($byKey['service'])) {
+        // Order: hero..about, history + vision/mission, catalogue, remaining home sections, remaining about-us, contact.
+        $aboutUs = collect($byKey['about-us']['entries'] ?? []);
+        $early = $aboutUs->filter(fn ($entry) => in_array($entry['section']->type, ['history', 'vision_mission'], true))->values();
+        $late = $aboutUs->reject(fn ($entry) => in_array($entry['section']->type, ['history', 'vision_mission'], true))->values();
+        $blocks = [];
+        $blocks[] = ['key' => 'home', 'id' => 'cluster-home', 'entries' => $homeEntries->slice(0, $cut + 1)->all()];
+        $blocks[] = ['key' => 'about-us', 'id' => 'cluster-about-us', 'entries' => $early->all()];
+        $blocks[] = $byKey['service'];
+        $blocks[] = ['key' => 'home', 'id' => null, 'entries' => $homeEntries->slice($cut + 1)->all()];
+        $blocks[] = ['key' => 'about-us', 'id' => null, 'entries' => $late->all()];
+        if (isset($byKey['contact'])) { $blocks[] = $byKey['contact']; }
+    }
+}
+@endphp
+@foreach($blocks as $block)
+<div class="cms-cluster cms-cluster-{{ $block['key'] }}" @if($block['id']) id="{{ $block['id'] }}" @endif>
+@foreach($block['entries'] as $entry)
 @php($page = $entry['page'])
 @php($section = $entry['section'])
 @php($sectionAnchor = $entry['anchor'])

@@ -183,7 +183,7 @@ class ProcessMediaTest extends TestCase
             ->assertSee('src="'.url('/storage/'.$path).'"', false)
             ->assertSee('Mesin uji "><script>alert(1)</script>')
             ->assertDontSee('<script>alert(1)</script>', false)
-            ->assertSee('Contoh proses — belum diverifikasi sebagai proses resmi.')
+            ->assertSee('Contoh proses, belum diverifikasi sebagai proses resmi.')
             ->assertSee($description)
             ->assertSee('theme-globalindo', false)
             ->assertSeeInOrder(['id="cluster-service"', 'id="cluster-service-products"', 'id="cluster-service-process"', 'id="cluster-contact"'], false);
@@ -203,7 +203,7 @@ class ProcessMediaTest extends TestCase
         $company = Company::where('slug', 'globalindo')->firstOrFail();
         $company->update(['is_demo' => false]);
         $response = $this->get(route('company.show', 'globalindo'))->assertOk()
-            ->assertSee('Contoh proses — belum diverifikasi sebagai proses resmi.');
+            ->assertSee('Contoh proses, belum diverifikasi sebagai proses resmi.');
         $document = new \DOMDocument;
         @$document->loadHTML($response->getContent());
         $xpath = new \DOMXPath($document);

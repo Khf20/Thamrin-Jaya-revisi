@@ -2,7 +2,8 @@
 $primary = preg_match('/^#[a-fA-F0-9]{6}$/', $site->primary_color ?? '') ? $site->primary_color : '#13add8';
 $secondary = preg_match('/^#[a-fA-F0-9]{6}$/', $site->secondary_color ?? '') ? $site->secondary_color : '#101820';
 $title = $showcase['title'].' — '.$site->resolvedName();
-$whatsapp = preg_match('/^[1-9][0-9]{7,14}$/', $contact['whatsapp'] ?? '') ? $contact['whatsapp'] : null;
+$whatsapp = config('contacts.whatsapp.0.number');
+$shapeBg = $service->slug === 'cigarette-material'; // abstract shapes instead of repeated product tiles
 @endphp
 <!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ $title }}</title><meta name="description" content="{{ $showcase['intro'] }}"><meta name="theme-color" content="{{ $secondary }}"><link rel="canonical" href="{{ route('group.showcase', $service->slug) }}">
 @fonts
@@ -14,7 +15,7 @@ $whatsapp = preg_match('/^[1-9][0-9]{7,14}$/', $contact['whatsapp'] ?? '') ? $co
 <main id="main">
 <section class="sc-hero" data-parallax>
 @php($heroTiles = collect($showcase['products'])->values())
-<div class="sc-bg" data-parallax-bg style="--base:#3f8fb8"><div class="sc-tiles" aria-hidden="true">@for($i = 0; $i < 12; $i++)<img @class(['is-photo' => ($heroTiles[$i % $heroTiles->count()]['fit'] ?? 'cutout') === 'photo']) src="{{ asset($heroTiles[$i % $heroTiles->count()]['image']) }}" alt="" loading="lazy" decoding="async">@endfor</div></div>
+<div class="sc-bg" data-parallax-bg style="--base:#3f8fb8">@if($shapeBg)<div class="sc-shapes" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></div>@else<div class="sc-tiles" aria-hidden="true">@for($i = 0; $i < 12; $i++)<img @class(['is-photo' => ($heroTiles[$i % $heroTiles->count()]['fit'] ?? 'cutout') === 'photo']) src="{{ asset($heroTiles[$i % $heroTiles->count()]['image']) }}" alt="" loading="lazy" decoding="async">@endfor</div>@endif</div>
 <div class="sc-shade"></div>
 <div class="shell sc-hero-inner">
 <div class="sc-hero-copy" data-reveal>
@@ -32,8 +33,8 @@ $whatsapp = preg_match('/^[1-9][0-9]{7,14}$/', $contact['whatsapp'] ?? '') ? $co
 </section>
 
 @foreach($showcase['products'] as $product)
-<section class="sc-product {{ $loop->even ? 'is-flip' : '' }}" id="{{ $product['key'] }}" data-parallax>
-<div class="sc-bg" data-parallax-bg style="--base:{{ $product['base'] ?? $product['colors'][2] }}"><div class="sc-tiles" aria-hidden="true">@for($i = 0; $i < 12; $i++)<img @class(['is-photo' => ($product['fit'] ?? 'cutout') === 'photo']) src="{{ asset($product['image']) }}" alt="" loading="lazy" decoding="async">@endfor</div></div>
+<section class="sc-product {{ $loop->even ? 'is-flip' : '' }}{{ $shapeBg ? ' v'.(($loop->index % 3) + 1) : '' }}" id="{{ $product['key'] }}" data-parallax>
+<div class="sc-bg" data-parallax-bg style="--base:{{ $product['base'] ?? $product['colors'][2] }}">@if($shapeBg)<div class="sc-shapes" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></div>@else<div class="sc-tiles" aria-hidden="true">@for($i = 0; $i < 12; $i++)<img @class(['is-photo' => ($product['fit'] ?? 'cutout') === 'photo']) src="{{ asset($product['image']) }}" alt="" loading="lazy" decoding="async">@endfor</div>@endif</div>
 <div class="sc-shade"></div>
 <div class="shell sc-product-inner">
 <div class="sc-copy" data-reveal>
@@ -50,7 +51,7 @@ $whatsapp = preg_match('/^[1-9][0-9]{7,14}$/', $contact['whatsapp'] ?? '') ? $co
 @endforeach
 
 <section class="sc-units" data-parallax>
-<div class="sc-bg" data-parallax-bg style="--base:#3f8fb8"><div class="sc-tiles" aria-hidden="true">@for($i = 0; $i < 12; $i++)<img @class(['is-photo' => ($heroTiles[$i % $heroTiles->count()]['fit'] ?? 'cutout') === 'photo']) src="{{ asset($heroTiles[$i % $heroTiles->count()]['image']) }}" alt="" loading="lazy" decoding="async">@endfor</div></div>
+<div class="sc-bg" data-parallax-bg style="--base:#3f8fb8">@if($shapeBg)<div class="sc-shapes" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></div>@else<div class="sc-tiles" aria-hidden="true">@for($i = 0; $i < 12; $i++)<img @class(['is-photo' => ($heroTiles[$i % $heroTiles->count()]['fit'] ?? 'cutout') === 'photo']) src="{{ asset($heroTiles[$i % $heroTiles->count()]['image']) }}" alt="" loading="lazy" decoding="async">@endfor</div>@endif</div>
 <div class="sc-shade"></div>
 <div class="shell sc-units-inner" data-reveal>
 <span class="sc-kicker">Penyedia</span>

@@ -1,9 +1,9 @@
 @php
 $details = array_filter(array_intersect_key($contact, array_flip(['address', 'hours', 'phone', 'email'])));
-$whatsapp = preg_match('/^[1-9][0-9]{7,14}$/', $contact['whatsapp'] ?? '') ? $contact['whatsapp'] : null;
+$whatsapp = config('contacts.whatsapp.0.number');
 @endphp
 <div @class(['inquiry-grid', 'is-single' => ! $details && ! $whatsapp])>
-@if($details || $whatsapp)<div><dl class="contact-details">@foreach(['address' => 'Alamat', 'hours' => 'Jam operasional', 'phone' => 'Telepon', 'email' => 'Email'] as $key => $label)@if(!empty($contact[$key]))<div><dt>{{ $label }}</dt><dd>{{ $contact[$key] }}</dd></div>@endif @endforeach</dl>
+@if($details || $whatsapp)<div @class(['gx-contact-info' => $subsidiaryLayout])>@if($subsidiaryLayout)<div class="gx-contact-intro"><span class="gx-eyebrow">Hubungi kami</span><h3>Punya kebutuhan? Mari berdiskusi.</h3><p>Ceritakan kebutuhan Anda, tim kami akan menanggapi secepatnya.</p></div>@endif<dl class="contact-details">@foreach(['address' => 'Alamat', 'hours' => 'Jam operasional', 'phone' => 'Telepon', 'email' => 'Email'] as $key => $label)@if(!empty($contact[$key]))<div data-kind="{{ $key }}"><dt>{{ $label }}</dt><dd>{{ $contact[$key] }}</dd></div>@endif @endforeach</dl>
 @if($whatsapp)<a class="button" href="https://wa.me/{{ $whatsapp }}" target="_blank" rel="noopener noreferrer">WhatsApp Sales ↗</a>@endif</div>@endif
 @if($preview)<p>Form inquiry dinonaktifkan pada preview.</p>@elseif(!$company && $content->companies()->isEmpty())<p class="cms-empty-inquiry" role="status">Form inquiry belum tersedia karena belum ada perusahaan aktif yang dapat dipilih.</p>@else
 <form class="inquiry-form" method="POST" action="{{ $company ? route('company.inquiry', $company->slug) : route('group.inquiry') }}">@csrf

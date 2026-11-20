@@ -146,26 +146,26 @@ class PublicContentTest extends TestCase
         $this->get('/')->assertOk()->assertSee('Public subsidiary')->assertDontSee('Missing site subsidiary')->assertDontSee('Draft home subsidiary');
     }
 
-    public function test_group_home_renders_units_as_scroll_journey_with_a_single_page_heading(): void
+    public function test_group_home_renders_units_as_cards_with_a_single_page_heading(): void
     {
         $this->seed();
         $first = Company::orderBy('sort_order')->firstOrFail();
 
         $response = $this->get('/')->assertOk()
-            ->assertSee('data-journey', false)
+            ->assertSee('data-unit-grid', false)
             ->assertSee('id="company-'.$first->id.'"', false)
             ->assertSee(route('company.show', $first->slug), false);
 
         $this->assertSame(1, substr_count($response->getContent(), '<h1'));
-        $this->assertSame(Company::count(), substr_count($response->getContent(), 'class="journey-layer'));
+        $this->assertSame(Company::count(), substr_count($response->getContent(), 'class="pg-card'));
     }
 
     public function test_holding_and_light_logo_brands_get_matching_surface(): void
     {
         $this->seed();
 
-        $this->get('/')->assertSee('cms-public is-dark', false);
-        $this->get(route('company.show', 'multipack'))->assertSee('cms-public is-dark', false);
+        $this->get('/')->assertSee('cms-public is-light', false);
+        $this->get(route('company.show', 'multipack'))->assertSee('cms-public is-light', false);
         $this->get(route('company.show', 'globalindo'))->assertSee('cms-public is-light', false);
     }
 

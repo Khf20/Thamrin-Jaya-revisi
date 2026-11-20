@@ -25,11 +25,11 @@ class GlobalindoPresentationTest extends TestCase
             ->assertSee('gp-items-certifications', false)->assertSee('gp-group-grid', false)
             ->assertSee('Logo belum tersedia')->assertSee('Dokumentasi belum tersedia')
             ->assertSee('Dokumen belum tersedia')->assertSee('Data simulasi')
-            ->assertSee('Foto belum tersedia')->assertDontSee('data-journey', false);
+            ->assertSee('Foto belum tersedia')->assertDontSee('data-unit-grid', false);
         $this->assertSame($brand, $site->fresh()->getAttributes());
-        $this->get('/')->assertOk()->assertSee('data-journey', false)->assertDontSee('gp-group-grid', false);
+        $this->get('/')->assertOk()->assertSee('data-unit-grid', false)->assertDontSee('gp-group-grid', false);
         $this->get(route('company.show', 'multipack'))->assertOk()
-            ->assertDontSee('data-journey', false)->assertSee('gp-group-grid', false)->assertDontSee('gp-items-', false);
+            ->assertDontSee('data-unit-grid', false)->assertSee('gp-group-grid', false)->assertDontSee('gp-items-', false);
     }
 
     public function test_uploaded_client_and_certificate_media_remain_accessible_and_escaped(): void

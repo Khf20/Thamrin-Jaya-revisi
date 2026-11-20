@@ -89,7 +89,7 @@ class PortalTest extends TestCase
         $this->get(route('company.show', $company->slug))->assertOk()
             ->assertSee('&lt;script&gt;alert(1)&lt;/script&gt;', false)
             ->assertDontSee('<script>alert(1)</script>', false)
-            ->assertSee('https://wa.me/6281234567890', false)
+            ->assertSee('https://wa.me/6282131464648', false)
             ->assertSee('Jakarta%20%26%20Bandung', false);
     }
 

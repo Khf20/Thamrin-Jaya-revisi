@@ -50,10 +50,10 @@ class Site extends Model
         return $this->company?->name ?? $this->name;
     }
 
-    /** The holding is always dark; subsidiaries follow their brand skin so logos stay legible. */
+    /** Every public site uses the light surface; logos are stored in light-background variants. */
     public function appearance(): string
     {
-        return $this->company_id !== null && in_array($this->template_key, ContentRegistry::LIGHT_SURFACE_TEMPLATES, true) ? 'light' : 'dark';
+        return 'light';
     }
 
     public function resolvedSlug(): string
