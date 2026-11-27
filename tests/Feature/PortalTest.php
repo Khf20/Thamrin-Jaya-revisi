@@ -16,7 +16,9 @@ class PortalTest extends TestCase
         $this->seed();
         $this->assertDatabaseCount('companies', 6);
         $this->assertDatabaseCount('products', 18);
-        $this->get('/')->assertOk()->assertSee('Globalindo')->assertSee('Top Printing');
+        $globalindo = Company::where('slug', 'globalindo')->firstOrFail();
+        $this->assertSame('images/globalindo-building.jpg', $globalindo->banner_path);
+        $this->get('/')->assertOk()->assertSee('Globalindo')->assertSee('/images/globalindo-building.jpg', false)->assertSee('Top Printing');
         foreach (Company::all() as $company) {
             $this->get(route('company.show', $company->slug))->assertOk()->assertSee($company->name)->assertSee('Konten contoh');
         }

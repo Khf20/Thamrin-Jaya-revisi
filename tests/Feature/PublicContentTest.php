@@ -42,6 +42,7 @@ class PublicContentTest extends TestCase
     {
         $this->seed();
         $company = Company::firstOrFail();
+        $company->update(['banner_path' => null]);
         $history = $company->history;
         $product = $company->products()->firstOrFail();
         $response = $this->get(route('company.show', $company->slug))->assertOk()

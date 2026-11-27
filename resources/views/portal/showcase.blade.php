@@ -1,17 +1,17 @@
 @php
-$primary = preg_match('/^#[a-fA-F0-9]{6}$/', $site->primary_color ?? '') ? $site->primary_color : '#13add8';
+$primary = '#6d28d9';
 $secondary = preg_match('/^#[a-fA-F0-9]{6}$/', $site->secondary_color ?? '') ? $site->secondary_color : '#101820';
 $title = $showcase['title'].' — '.$site->resolvedName();
 $whatsapp = config('contacts.whatsapp.0.number');
-$shapeBg = $service->slug === 'cigarette-material'; // abstract shapes instead of repeated product tiles
+$shapeBg = true;
 @endphp
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ $title }}</title><meta name="description" content="{{ $showcase['intro'] }}"><meta name="theme-color" content="{{ $secondary }}"><link rel="canonical" href="{{ route('group.showcase', $service->slug) }}">
+<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>{{ $title }}</title><meta name="description" content="{{ $showcase['intro'] }}"><meta name="theme-color" content="{{ $primary }}"><link rel="canonical" href="{{ route('group.showcase', $service->slug) }}">
 @fonts
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 <style>.cms-public{--red:{{ $primary }};--on-brand:#ffffff;--brand-secondary:{{ $secondary }}}</style></head>
 <body class="cms-public is-{{ $site->appearance() }} theme-group-gateway showcase-page">
 <a class="skip-link" href="#main">Langsung ke konten</a>
-<header class="cms-header"><div class="shell cms-header-bar"><a class="cms-brand" href="{{ route('home') }}">@if($logo = \App\Actions\Cms\MediaManager::url($site->logo_path))<img class="brand-logo" src="{{ $logo }}" alt="{{ $site->logo_alt ?: $site->resolvedName() }}">@else<strong>{{ $site->resolvedName() }}</strong>@endif</a><button type="button" class="cms-menu-toggle" data-menu-toggle aria-controls="navigation" aria-expanded="false" aria-label="Menu"><span></span><span></span></button><nav id="navigation" class="cms-nav" aria-label="Navigasi utama">@include('portal.dynamic-menu', ['nodes' => $headerMenu])</nav></div></header>
+<header class="cms-header"><div class="shell cms-header-bar"><x-brand/><button type="button" class="cms-menu-toggle" data-menu-toggle aria-controls="navigation" aria-expanded="false" aria-label="Menu"><span></span><span></span></button><nav id="navigation" class="cms-nav" aria-label="Navigasi utama">@include('portal.dynamic-menu', ['nodes' => $headerMenu])</nav></div></header>
 <main id="main">
 <section class="sc-hero" data-parallax>
 @php($heroTiles = collect($showcase['products'])->values())
@@ -34,7 +34,7 @@ $shapeBg = $service->slug === 'cigarette-material'; // abstract shapes instead o
 
 @foreach($showcase['products'] as $product)
 <section class="sc-product {{ $loop->even ? 'is-flip' : '' }}{{ $shapeBg ? ' v'.(($loop->index % 3) + 1) : '' }}" id="{{ $product['key'] }}" data-parallax>
-<div class="sc-bg" data-parallax-bg style="--base:{{ $product['base'] ?? $product['colors'][2] }}">@if($shapeBg)<div class="sc-shapes" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></div>@else<div class="sc-tiles" aria-hidden="true">@for($i = 0; $i < 12; $i++)<img @class(['is-photo' => ($product['fit'] ?? 'cutout') === 'photo']) src="{{ asset($product['image']) }}" alt="" loading="lazy" decoding="async">@endfor</div>@endif</div>
+<div class="sc-bg" data-parallax-bg style="--base:#3f8fb8">@if($shapeBg)<div class="sc-shapes" aria-hidden="true"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i><i class="s5"></i></div>@else<div class="sc-tiles" aria-hidden="true">@for($i = 0; $i < 12; $i++)<img @class(['is-photo' => ($product['fit'] ?? 'cutout') === 'photo']) src="{{ asset($product['image']) }}" alt="" loading="lazy" decoding="async">@endfor</div>@endif</div>
 <div class="sc-shade"></div>
 <div class="shell sc-product-inner">
 <div class="sc-copy" data-reveal>

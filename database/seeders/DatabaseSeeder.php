@@ -34,6 +34,7 @@ class DatabaseSeeder extends Seeder
             $company = Company::firstOrCreate(['slug' => $slug], [
                 'name' => $name, 'short_name' => $short, 'sector' => $sector, 'tagline' => $tagline,
                 'accent' => $accent, 'illustration' => $illustration, 'summary' => $summary,
+                'banner_path' => $slug === 'globalindo' ? 'images/globalindo-building.jpg' : null,
                 'about' => $summary.' Kami menghubungkan kebutuhan bisnis dengan pendekatan produksi yang terencana, komunikasi yang terbuka, dan perhatian pada setiap detail.',
                 'history' => 'Ruang ini disiapkan untuk cerita perjalanan '.$short.'. Tambahkan sejarah, tonggak pencapaian, dan informasi resmi perusahaan melalui CMS.',
                 'sort_order' => $index + 1, 'is_active' => true, 'is_demo' => true,
