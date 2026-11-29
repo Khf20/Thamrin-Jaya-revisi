@@ -665,7 +665,7 @@
 .tg-card.is-current .tg-logo { padding-block-start: 30px; }
 .tg-badge { position: absolute; z-index: 1; inset-block-start: 12px; inset-inline-end: 14px; padding: 4px 10px; border-radius: 99px; background: linear-gradient(120deg, #4c1d95 0%, #7c3aed 50%, #c026d3 100%); color: #fff; font-size: 11px; font-weight: 700; }
 .tg-card .tg-cat { align-self: flex-start; padding: 5px 10px; border-radius: 99px; background: color-mix(in srgb, var(--tg-brand) 11%, var(--surface)); color: color-mix(in srgb, var(--tg-brand) 55%, #1e1433); font-size: 11px; font-weight: 700; letter-spacing: .08em; line-height: 1.4; text-transform: uppercase; }
-.tg-card h3 { margin: 12px 0 0; color: var(--ink); font-size: 19px; letter-spacing: -.01em; line-height: 1.4; }
+.tg-card h3 { margin: 12px 0 0; color: var(--ink); font-size: 19px; font-weight: 700; letter-spacing: -.01em; line-height: 1.4; }
 .tg-card .tg-summary { flex: 1; margin: 7px 0 0; color: var(--muted); font-size: 14px; line-height: 1.6; }
 .tg-go { display: flex; min-height: 50px; align-items: center; justify-content: space-between; gap: 12px; margin-block-start: 18px; padding-block-start: 15px; border-block-start: 1px solid var(--line); color: var(--ink); font-size: 14px; font-weight: 600; }
 .tg-go > span { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border-radius: 50%; background: color-mix(in srgb, var(--tg-brand) 11%, var(--surface)); color: var(--tg-brand); font-size: 20px; transition: background-color .25s ease, color .25s ease, transform .25s ease; }
