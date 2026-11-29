@@ -40,7 +40,7 @@ class DynamicPortalController extends Controller
         $site = Site::whereNull('company_id')->firstOrFail();
 
         return response()->view('portal.showcase', [
-            'site' => $site, 'service' => $service, 'showcase' => $showcase, 'units' => $content->services($site)->firstWhere('id', $service->id)?->companies ?? collect(),
+            'site' => $site, 'service' => $service, 'showcase' => $showcase, 'content' => $content, 'units' => $content->services($site)->firstWhere('id', $service->id)?->companies ?? collect(),
             'headerMenu' => $content->menu($site, 'header', false), 'footerMenu' => $content->menu($site, 'footer', false),
             'contact' => $site->resolvedContactDetails(),
         ]);

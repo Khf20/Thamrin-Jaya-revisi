@@ -24,7 +24,7 @@ $photos = [
 <section class="ph-hero" data-ph-hero aria-roledescription="carousel" aria-label="Galeri foto perusahaan">
 <div class="ph-slides" aria-hidden="true">
 @foreach($photos as $photo)
-<div @class(['ph-slide', 'is-active' => $loop->first]) data-ph-slide><img src="{{ asset('images/portal/'.$photo['file'].'.webp') }}" alt="" width="1920" height="1080" decoding="async" @if($loop->first) fetchpriority="high" @else loading="eager" @endif></div>
+<div @class(['ph-slide', 'is-active' => $loop->first]) data-ph-slide><img src="{{ asset('images/portal/'.$photo['file'].'.webp') }}" alt="" width="1920" height="1080" decoding="async" @if($loop->first) fetchpriority="high" @else fetchpriority="low" loading="lazy" @endif></div>
 @endforeach
 </div>
 <div class="ph-shade" aria-hidden="true"></div>

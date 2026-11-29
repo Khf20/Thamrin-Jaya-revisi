@@ -1,6 +1,7 @@
 import './showcase';
 import './navbar';
 import './portal-hero';
+import './forms';
 
 const menuToggle = document.querySelector('[data-menu-toggle]');
 const navigation = document.querySelector('#navigation');
@@ -33,25 +34,77 @@ document.addEventListener('keydown', event => {
     }
 });
 
+let supportsDisplayTransition;
+function canTransitionDisplay() {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) {
+        return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+}
+
+function supportsTopLayerExit() {
+    return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay());
+}
+
+async function closeTopLayer(element, closeFn) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || supportsTopLayerExit()) {
+        closeFn();
+        return;
+    }
+    element.setAttribute('data-closing', '');
+    const animations = element.getAnimations({ subtree: true });
+    if (animations.length > 0) {
+        await Promise.race([
+            Promise.allSettled(animations.map(a => a.finished)),
+            new Promise(resolve => setTimeout(resolve, 1500)),
+        ]);
+    }
+    if (!element.hasAttribute('data-closing')) return;
+    element.removeAttribute('data-closing');
+    closeFn();
+}
+
 document.querySelectorAll('[data-open-dialog]').forEach(button => {
     button.addEventListener('click', () => {
         const dialog = document.getElementById(button.dataset.openDialog);
         if (!dialog) return;
+        dialog.removeAttribute('data-closing');
         dialog.showModal();
-        document.body.classList.add('dialog-open');
     });
 });
 
+const supportsClosedBy = 'closedBy' in HTMLDialogElement.prototype;
 document.querySelectorAll('dialog').forEach(dialog => {
-    dialog.querySelector('[data-close-dialog]')?.addEventListener('click', () => dialog.close());
-    dialog.addEventListener('click', event => {
-        const rect = dialog.getBoundingClientRect();
-        if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close();
+    dialog.querySelector('[data-close-dialog]')?.addEventListener('click', () => {
+        closeTopLayer(dialog, () => dialog.close());
     });
-    dialog.addEventListener('close', () => document.body.classList.remove('dialog-open'));
+    dialog.addEventListener('cancel', event => {
+        event.preventDefault();
+        closeTopLayer(dialog, () => dialog.close());
+    });
+    if (!supportsClosedBy) {
+        dialog.addEventListener('click', event => {
+            if (event.target !== dialog) return;
+            const rect = dialog.getBoundingClientRect();
+            const isContent = rect.top <= event.clientY
+                && event.clientY <= rect.top + rect.height
+                && rect.left <= event.clientX
+                && event.clientX <= rect.left + rect.width;
+            if (!isContent) closeTopLayer(dialog, () => dialog.close());
+        });
+    }
     dialog.querySelector('[data-inquire]')?.addEventListener('click', event => {
         const subject = document.querySelector('#inquiry-subject');
         if (subject) subject.value = `Inquiry: ${event.currentTarget.dataset.inquire}`;
+        dialog.removeAttribute('data-closing');
         dialog.close();
         window.setTimeout(() => subject?.focus({ preventScroll: true }), 100);
     });
@@ -71,16 +124,37 @@ document.querySelectorAll('form[data-confirm]').forEach(form => {
 
 import './subsidiary';
 
-// Panel kontak WhatsApp: tombol mengambang membuka daftar nomor.
+// Panel kontak WhatsApp: native Popover API + fallback untuk browser lama.
+const supportsPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
 document.querySelectorAll('[data-wa-widget]').forEach(widget => {
     const toggle = widget.querySelector('[data-wa-toggle]');
     const panel = widget.querySelector('.wa-panel');
+    const closeButton = widget.querySelector('[data-wa-close]');
+    if (!toggle || !panel) return;
+
+    if (supportsPopover) {
+        panel.addEventListener('beforetoggle', event => {
+            if (event.newState === 'open') panel.removeAttribute('data-closing');
+        });
+        closeButton?.addEventListener('click', event => {
+            event.preventDefault();
+            closeTopLayer(panel, () => {
+                if (panel.matches(':popover-open')) panel.hidePopover();
+                toggle.focus();
+            });
+        });
+        return;
+    }
+
     const setOpen = open => {
-        panel.hidden = !open;
+        panel.classList.toggle('is-open', open);
         toggle.setAttribute('aria-expanded', String(open));
     };
-    toggle.addEventListener('click', () => setOpen(panel.hidden));
-    widget.querySelector('[data-wa-close]')?.addEventListener('click', () => { setOpen(false); toggle.focus(); });
+    setOpen(false);
+    toggle.addEventListener('click', () => setOpen(!panel.classList.contains('is-open')));
+    closeButton?.addEventListener('click', () => { setOpen(false); toggle.focus(); });
     document.addEventListener('click', event => { if (!widget.contains(event.target)) setOpen(false); });
-    document.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) { setOpen(false); toggle.focus(); } });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && panel.classList.contains('is-open')) { setOpen(false); toggle.focus(); }
+    });
 });
