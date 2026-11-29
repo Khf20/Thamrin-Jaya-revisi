@@ -109,7 +109,7 @@ $clientUnits = $records->filter(fn ($unit) => $unit->site?->logo_path)->values()
 @php
 $accent = preg_match('/^#[a-fA-F0-9]{6}$/', $unit->site?->primary_color ?? '') ? $unit->site->primary_color : 'var(--red)';
 $logo = \App\Actions\Cms\MediaManager::url($unit->site?->logo_path);
-$photo = \App\Actions\Cms\MediaManager::url($unit->banner_path) ?: asset('images/'.$unit->illustration.'.svg');
+$photo = \App\Actions\Cms\MediaManager::url($unit->gateway_image_path ?: $unit->banner_path) ?: asset('images/'.$unit->illustration.'.svg');
 @endphp
 <article class="pg-card" id="company-{{ $unit->id }}" style="--c: {{ $accent }}; --n: {{ $loop->index % 3 }}" data-reveal>
 <div class="pg-photo"><img src="{{ $photo }}" alt="{{ $unit->sector }}" width="640" height="400" loading="lazy" decoding="async"></div>

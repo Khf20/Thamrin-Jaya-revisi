@@ -122,6 +122,28 @@ document.querySelectorAll('form[data-confirm]').forEach(form => {
     });
 });
 
+document.querySelectorAll('[data-video-stage]').forEach(stage => {
+    const video = stage.querySelector('video');
+    const playButton = stage.querySelector('[data-video-play]');
+    if (!video || !playButton) return;
+
+    const updatePlayButton = () => {
+        stage.classList.toggle('is-playing', !video.paused && !video.ended);
+    };
+
+    playButton.addEventListener('click', async () => {
+        try {
+            await video.play();
+        } catch {
+            video.controls = true;
+            video.focus();
+        }
+    });
+    video.addEventListener('play', updatePlayButton);
+    video.addEventListener('pause', updatePlayButton);
+    video.addEventListener('ended', updatePlayButton);
+});
+
 import './subsidiary';
 
 // Panel kontak WhatsApp: native Popover API + fallback untuk browser lama.

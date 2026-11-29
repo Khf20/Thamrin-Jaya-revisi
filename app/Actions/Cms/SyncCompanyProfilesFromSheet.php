@@ -50,6 +50,7 @@ class SyncCompanyProfilesFromSheet
         }
 
         if (! $dryRun) {
+            $this->syncSinarJayaPresentation();
             $this->syncDriveAssetGalleries();
         }
 
@@ -359,6 +360,27 @@ class SyncCompanyProfilesFromSheet
         }
     }
 
+    private function syncSinarJayaPresentation(): void
+    {
+        $company = Company::with('site')->where('slug', 'sinar-jaya')->first();
+        $page = $company?->site?->pages()->where('slug', 'services')->first();
+        if (! $page) {
+            return;
+        }
+
+        $section = $page->sections()->firstOrNew(['key' => 'company-presentation-video']);
+        $section->fill([
+            'type' => 'video',
+            'variant' => 'default',
+            'title' => 'Video Profil CV. Sinar Jaya',
+            'subtitle' => 'Kenali perusahaan CV. Sinar Jaya melalui video presentasi.',
+            'body' => 'videos/sinar-jaya-company-presentation.mp4',
+            'settings' => ['source' => 'manual'],
+            'sort_order' => 2,
+            'is_active' => true,
+        ])->save();
+    }
+
     /**
      * Add the curated Drive photos to each matching company's existing services page.
      *
@@ -367,7 +389,14 @@ class SyncCompanyProfilesFromSheet
     private function driveAssetGalleries(): array
     {
         return [
-            'globalindo' => [
+            'maxtech' => [
+                ['key' => 'drive-machine-hlp', 'title' => 'Mesin HLP', 'subtitle' => 'Mesin', 'image_asset' => 'images/drive-maxtech-machine-hlp.webp', 'image_alt' => 'Mesin HLP untuk pengemasan rokok'],
+                ['key' => 'drive-machine-maker', 'title' => 'Mesin pembuat rokok', 'subtitle' => 'Mesin', 'image_asset' => 'images/drive-maxtech-machine-maker.webp', 'image_alt' => 'Mesin pembuat rokok untuk lini produksi'],
+                ['key' => 'drive-machine-tax-stamp', 'title' => 'Mesin potong pita cukai', 'subtitle' => 'Mesin', 'image_asset' => 'images/drive-maxtech-machine-tax-stamp.webp', 'image_alt' => 'Mesin pemotong pita cukai'],
+                ['key' => 'drive-machine-wrapping', 'title' => 'Mesin wrapping', 'subtitle' => 'Mesin', 'image_asset' => 'images/drive-maxtech-machine-wrapping.webp', 'image_alt' => 'Mesin wrapping untuk pengemasan rokok'],
+                ['key' => 'drive-factory-01', 'title' => 'Fasilitas produksi', 'subtitle' => 'Fasilitas', 'image_asset' => 'images/drive-maxtech-plant-01.webp', 'image_alt' => 'Fasilitas dan mesin di area kerja PT Maxtech Solution Indonesia'],
+                ['key' => 'drive-factory-02', 'title' => 'Fasilitas produksi', 'subtitle' => 'Fasilitas', 'image_asset' => 'images/drive-maxtech-plant-02.webp', 'image_alt' => 'Fasilitas dan mesin di area kerja PT Maxtech Solution Indonesia'],
+            ],            'globalindo' => [
                 ['key' => 'drive-product-01', 'title' => 'Contoh produk kemasan', 'subtitle' => 'Produk', 'image_asset' => 'images/drive-globalindo-product-01.webp', 'image_alt' => 'Contoh produk kemasan PT. Globalindo'],
                 ['key' => 'drive-product-02', 'title' => 'Contoh produk kemasan', 'subtitle' => 'Produk', 'image_asset' => 'images/drive-globalindo-product-02.webp', 'image_alt' => 'Contoh produk kemasan PT. Globalindo'],
                 ['key' => 'drive-product-03', 'title' => 'Contoh produk kemasan', 'subtitle' => 'Produk', 'image_asset' => 'images/drive-globalindo-product-03.webp', 'image_alt' => 'Contoh produk kemasan PT. Globalindo'],
@@ -404,8 +433,32 @@ class SyncCompanyProfilesFromSheet
 
     private function syncDriveAssetGalleries(): void
     {
+        $gatewayImageAssets = [
+            'globalindo' => 'images/globalindo-building.webp',
+            'hte-rotopack' => 'images/hte-company-building.webp',
+            'maxtech' => 'images/maxtech-company-building.webp',
+        ];
+        $bannerAssets = [
+            'globalindo' => 'images/drive-globalindo-product-01.webp',
+            'maxtech' => 'images/drive-maxtech-machine-hlp.webp',
+        ];
+
         foreach ($this->driveAssetGalleries() as $slug => $items) {
-            $site = Company::where('slug', $slug)->first()?->site;
+            $company = Company::with('site')->where('slug', $slug)->first();
+            if (! $company) {
+                continue;
+            }
+
+            $gatewayImageAsset = $gatewayImageAssets[$slug] ?? null;
+            if (! $company->gateway_image_path && $this->isValidBundledAsset($gatewayImageAsset)) {
+                $company->update(['gateway_image_path' => $gatewayImageAsset]);
+            }
+            $bannerAsset = $bannerAssets[$slug] ?? null;
+            if (! $company->banner_path && $this->isValidBundledAsset($bannerAsset)) {
+                $company->update(['banner_path' => $bannerAsset]);
+            }
+
+            $site = $company->site;
             $page = $site?->pages()->where('slug', 'services')->first();
             if (! $page) {
                 continue;
