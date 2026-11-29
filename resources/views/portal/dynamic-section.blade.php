@@ -110,7 +110,40 @@ $illustration = !$image && $company && in_array($company->illustration, ['boxes'
 </div></dialog>
 </article>
 @endforeach
-</div></div>
+</div>
+@if($subsidiaryLayout && $productGallery)
+@php
+$galleryTitleId = 'product-gallery-'.$company->slug.'-'.$section->id;
+$featuredPhotos = array_slice($productGallery, 0, 8, true);
+$morePhotos = array_slice($productGallery, 8, null, true);
+@endphp
+<section class="gx-product-gallery" aria-labelledby="{{ $galleryTitleId }}">
+<div class="gx-product-gallery-heading"><div><span class="gx-eyebrow">Foto produk</span><h3 id="{{ $galleryTitleId }}">Galeri Produk</h3></div>
+<p>Contoh hasil produk {{ $company->short_name }}. Silakan hubungi perusahaan untuk detail dan spesifikasi tiap produk.</p></div>
+<div class="gx-product-gallery-grid">
+@foreach($featuredPhotos as $photoIndex => $photo)
+@php
+$photoNumber = $photoIndex + 1;
+@endphp
+<figure><img src="{{ asset($photo) }}" alt="Contoh foto produk {{ $company->short_name }} nomor {{ str_pad((string) $photoNumber, 2, '0', STR_PAD_LEFT) }}" width="800" height="800" loading="lazy" decoding="async"><figcaption>Foto {{ str_pad((string) $photoNumber, 2, '0', STR_PAD_LEFT) }}</figcaption></figure>
+@endforeach
+</div>
+@if($morePhotos)
+<details class="gx-product-gallery-more">
+<summary>Lihat {{ count($morePhotos) }} foto produk lainnya</summary>
+<div class="gx-product-gallery-grid">
+@foreach($morePhotos as $photoIndex => $photo)
+@php
+$photoNumber = $photoIndex + 1;
+@endphp
+<figure><img src="{{ asset($photo) }}" alt="Contoh foto produk {{ $company->short_name }} nomor {{ str_pad((string) $photoNumber, 2, '0', STR_PAD_LEFT) }}" width="800" height="800" loading="lazy" decoding="async"><figcaption>Foto {{ str_pad((string) $photoNumber, 2, '0', STR_PAD_LEFT) }}</figcaption></figure>
+@endforeach
+</div>
+</details>
+@endif
+</section>
+@endif
+</div>
 @break
 @case('pillars') @case('process')
 @if($processTimeline)

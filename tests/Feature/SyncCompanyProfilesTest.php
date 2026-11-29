@@ -34,6 +34,11 @@ class SyncCompanyProfilesTest extends TestCase
                 ->items()->active()->count(),
         );
         $this->get('/')->assertOk()->assertSee($globalindoExpected['gateway_image_path'], false);
+        $this->get(route('company.show', 'globalindo'))
+            ->assertSee('Galeri Produk')
+            ->assertSee('images/products/globalindo/02-utama-IMG_4577-edit.webp', false)
+            ->assertSee('images/products/globalindo/55-utama-IMG_4598-edit.webp', false)
+            ->assertSee('Lihat 71 foto produk lainnya');
 
         $maxtech = Company::where('slug', 'maxtech')->firstOrFail();
         $this->assertFalse($maxtech->is_demo);
@@ -41,7 +46,9 @@ class SyncCompanyProfilesTest extends TestCase
         $this->assertSame('6281230169949', $maxtech->whatsapp);
         $this->assertSame('ptmaxtechsolutionindonesia@gmail.com', $maxtech->email);
         $this->assertNull($maxtech->map_query);
-        $this->assertSame(4, $maxtech->products()->active()->count());
+        $this->assertSame(3, $maxtech->products()->active()->count());
+        $this->assertFalse($maxtech->products()->where('name', 'Layanan Jasa Service & Sparepart')->exists());
+        $this->assertTrue($maxtech->services()->where('services.slug', 'machine-service-spare-parts')->exists());
         $this->assertSame(0, $maxtech->processSteps()->active()->count());
         $this->assertSame('images/maxtech-company-building.webp', $maxtech->gateway_image_path);
         $maxtechPage = $maxtech->site->pages()->where('slug', 'services')->firstOrFail();
@@ -49,7 +56,8 @@ class SyncCompanyProfilesTest extends TestCase
             ->firstOrFail()->items()->active()->count());
         $this->get(route('company.show', 'maxtech'))
             ->assertSee('images/drive-maxtech-machine-hlp.webp', false)
-            ->assertSee('images/drive-maxtech-plant-02.webp', false);
+            ->assertSee('images/drive-maxtech-plant-02.webp', false)
+            ->assertSee('Service & Spare Part Mesin');
 
         $multipack = Company::where('slug', 'multipack')->firstOrFail();
         $this->assertFalse($multipack->is_demo);
@@ -84,7 +92,18 @@ class SyncCompanyProfilesTest extends TestCase
         $this->assertSame('Top Printing Jaya', $topPrinting->name);
         $this->assertSame('https://www.tiktok.com/@topprintingjaya.id', $topPrinting->site->social_links['tiktok'] ?? null);
         $this->assertSame(8, $topPrinting->products()->active()->count());
-        $this->assertSame('images/hte-company-building.webp', Company::where('slug', 'hte-rotopack')->firstOrFail()->gateway_image_path);
+        $hte = Company::where('slug', 'hte-rotopack')->firstOrFail();
+        $this->assertSame('images/hte-company-building.webp', $hte->gateway_image_path);
+        $this->assertSame(2, $hte->products()->active()->count());
+        $this->assertFalse($hte->products()->where('name', 'Jasa Die Cutting & Embossing')->exists());
+        $this->assertTrue($hte->services()->where('services.slug', 'die-cutting-embossing')->exists());
+        $this->get(route('company.show', 'hte-rotopack'))
+            ->assertSee('Jasa Die Cutting & Embossing')
+            ->assertSee('Galeri Produk')
+            ->assertSee('images/products/hte/IMG_4911-edit.webp', false)
+            ->assertSee('images/products/hte/IMG_4912-edit.webp', false)
+            ->assertSee('images/products/hte/IMG_4924-edit.webp', false)
+            ->assertDontSee('images/products/hte/IMG_4905-edit.webp', false);
 
         foreach (['maxtech', 'hte-rotopack', 'multipack', 'sinar-jaya', 'top-printing'] as $slug) {
             $company = Company::where('slug', $slug)->firstOrFail();

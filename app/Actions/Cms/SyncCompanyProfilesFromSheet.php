@@ -9,6 +9,7 @@ use App\Models\Pillar;
 use App\Models\ProcessStep;
 use App\Models\Product;
 use App\Models\SectionItem;
+use App\Models\Service;
 use App\Models\Site;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -122,6 +123,7 @@ class SyncCompanyProfilesFromSheet
     private function syncSiteAndRelations(Company $company, array $payload): void
     {
         $this->syncProducts($company, $payload['products']);
+        $this->syncServices($company, $payload['services'] ?? []);
         $this->syncPillars($company, $payload['pillars']);
         $this->syncProcessSteps($company, $payload['process_steps']);
 
@@ -177,6 +179,34 @@ class SyncCompanyProfilesFromSheet
             } else {
                 $stale->update(['is_active' => false]);
             }
+        }
+    }
+
+    /**
+     * @param  list<array{slug: string, name: string, description: string, image_asset?: string}>  $items
+     */
+    private function syncServices(Company $company, array $items): void
+    {
+        foreach (array_values($items) as $index => $item) {
+            $service = Service::firstOrNew(['slug' => $item['slug']]);
+            $attributes = [
+                'name' => $item['name'],
+                'description' => $item['description'],
+                'sort_order' => $index + 1,
+                'is_active' => true,
+            ];
+            $imageAsset = $item['image_asset'] ?? null;
+            if ($this->isValidBundledAsset($imageAsset) && ! $service->image_path) {
+                $attributes['image_path'] = $imageAsset;
+            }
+            $service->fill($attributes)->save();
+
+            $pivot = DB::table('company_service')
+                ->where('company_id', $company->id)
+                ->where('service_id', $service->id)
+                ->value('sort_order');
+            $sortOrder = $pivot ?? ((int) DB::table('company_service')->where('company_id', $company->id)->max('sort_order') + 1);
+            $company->services()->syncWithoutDetaching([$service->id => ['sort_order' => $sortOrder]]);
         }
     }
 
@@ -588,11 +618,13 @@ class SyncCompanyProfilesFromSheet
                         'description' => 'Mesin pembungkus kemasan rokok untuk menjaga kerapian serta perlindungan hasil pengemasan pada lini produksi.',
                         'specifications' => "Kategori: Mesin Rokok\nTeknologi: Mesin made in India dan China\nDukungan: Pemeriksaan mekanik, maintenance, dan spare part",
                     ],
+                ],
+                'services' => [
                     [
-                        'name' => 'Layanan Jasa Service & Sparepart',
-                        'category' => 'Layanan Teknis',
-                        'description' => 'Layanan pemeriksaan mekanik, maintenance berkala, dan penyediaan suku cadang mesin industri rokok.',
-                        'specifications' => "Fasilitas: Pemeriksaan mekanik & maintenance\nTarget pelanggan: Pemilik Pabrik Rokok (PR)",
+                        'slug' => 'machine-service-spare-parts',
+                        'name' => 'Service & Spare Part Mesin',
+                        'description' => 'Pemeriksaan mekanik, maintenance berkala, dan penyediaan suku cadang untuk mesin industri rokok.',
+                        'image_asset' => 'images/drive-maxtech-plant-01.webp',
                     ],
                 ],
                 'pillars' => [
@@ -648,11 +680,13 @@ class SyncCompanyProfilesFromSheet
                         'description' => 'Kemasan fleksibel dalam bentuk roll stock maupun kantong (three-side seal, center seal, standing pouch, dan zipper pouch) dengan struktur barrier khusus.',
                         'specifications' => "Material: PET, OPP, CPP, Nylon, Aluminium Foil, LLDPE, Paper\nTeknologi: Rotogravure printing multi-warna\nFungsi: Perlindungan terhadap oksigen dan kelembapan",
                     ],
+                ],
+                'services' => [
                     [
+                        'slug' => 'die-cutting-embossing',
                         'name' => 'Jasa Die Cutting & Embossing',
-                        'category' => 'Packaging & Kemasan Fleksibel',
-                        'description' => 'Layanan jasa die cutting dan embossing pada paper sheet dengan hasil potong dan tekstur yang presisi.',
-                        'specifications' => "Media: Paper sheet\nProses utama: Printing, die cutting, dan embossing",
+                        'description' => 'Layanan die cutting dan embossing pada paper sheet dengan hasil potong dan tekstur yang presisi.',
+                        'image_asset' => 'images/drive-hte-machine-01.webp',
                     ],
                 ],
                 'pillars' => [
