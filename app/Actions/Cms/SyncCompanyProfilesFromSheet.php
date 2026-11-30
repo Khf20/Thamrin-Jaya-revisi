@@ -577,8 +577,23 @@ class SyncCompanyProfilesFromSheet
      */
     private function syncCertifications(): void
     {
-        $company = Company::with('site')->where('slug', 'maxtech')->first();
-        $page = $company?->site?->pages()->where('slug', 'about-us')->first();
+        // Sertifikasi ISO 22000 & Halal ini milik PT Thamrin Jaya Group,
+        // bukan Maxtech. Matikan pendaftaran lama di Maxtech bila sempat
+        // ter-sync sebelumnya, supaya tidak tampil di tempat yang salah.
+        $maxtech = Company::with('site')->where('slug', 'maxtech')->first();
+        $maxtechPage = $maxtech?->site?->pages()->where('slug', 'about-us')->first();
+        $maxtechSection = $maxtechPage?->sections()->where('key', 'certifications')->first();
+        if ($maxtechSection) {
+            $maxtechSection->items()->where('key', 'iso-22000-halal')->update(['is_active' => false]);
+            $maxtechSection->update(['is_active' => false]);
+            $maxtech->site->menus()->where('key', 'header')->first()?->items()
+                ->where('page_id', $maxtechPage->id)
+                ->where('anchor', 'certifications')
+                ->update(['is_active' => false]);
+        }
+
+        $site = Site::where('slug', 'group')->first();
+        $page = $site?->pages()->where('slug', 'about-us')->first();
         $section = $page?->sections()->where('key', 'certifications')->first();
         if (! $page || ! $section) {
             return;
@@ -603,7 +618,7 @@ class SyncCompanyProfilesFromSheet
             ],
         );
 
-        $company->site->menus()->where('key', 'header')->first()?->items()
+        $site->menus()->where('key', 'header')->first()?->items()
             ->where('page_id', $page->id)
             ->where('anchor', 'certifications')
             ->update(['is_active' => true]);
