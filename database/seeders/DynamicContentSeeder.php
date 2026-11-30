@@ -44,10 +44,10 @@ class DynamicContentSeeder extends Seeder
 
             $brands = [
                 'globalindo' => ['globalindo.webp', '#f3ac18', '#242424'],
-                'multipack' => ['multipack.webp', '#09add8', '#12354a'],
-                'hte-rotopack' => ['hterootopack.webp', '#d71920', '#20282e'],
-                'maxtech' => ['maxtech.webp', '#414b92', '#171e35'],
-                'sinar-jaya' => ['sinarjaya.webp', '#00a9cd', '#df1234'],
+                'multipack' => ['multipack.png', '#09add8', '#12354a'],
+                'hte-rotopack' => ['hterootopack.png', '#d71920', '#20282e'],
+                'maxtech' => ['maxtech.png', '#414b92', '#171e35'],
+                'sinar-jaya' => ['sinarjaya.png', '#00a9cd', '#df1234'],
                 'top-printing' => ['topprintingjaya.webp', '#ed1b2f', '#15a6d1'],
             ];
             foreach (Company::orderBy('sort_order')->get() as $company) {

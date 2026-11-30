@@ -18,6 +18,23 @@ class SubsidiaryPresentationTest extends TestCase
     #[TestWith(['maxtech'])]
     #[TestWith(['sinar-jaya'])]
     #[TestWith(['top-printing'])]
+    public function test_shared_layout_renders_product_carousel_and_process_icons(string $slug): void
+    {
+        $this->seed();
+
+        $this->get(route('company.show', $slug))
+            ->assertSee('data-catalog-track', false)
+            ->assertSee('data-catalog-controls', false)
+            ->assertSee('aria-label="Produk sebelumnya"', false)
+            ->assertSee('aria-label="Produk berikutnya"', false)
+            ->assertSee('cms-process-icon', false);
+    }
+
+    #[TestWith(['multipack'])]
+    #[TestWith(['hte-rotopack'])]
+    #[TestWith(['maxtech'])]
+    #[TestWith(['sinar-jaya'])]
+    #[TestWith(['top-printing'])]
     public function test_shared_layout_preserves_brand_content_and_navigation(string $slug): void
     {
         $this->seed();
@@ -62,6 +79,30 @@ class SubsidiaryPresentationTest extends TestCase
             ->assertDontSee('class="inquiry-form"', false);
     }
 
+    public function test_group_cards_display_submitted_logo_files_without_image_outline(): void
+    {
+        $this->seed();
+
+        $logoPaths = [
+            'multipack' => 'images/multipack-light.png',
+            'hte-rotopack' => 'images/hterootopack-light.png',
+            'maxtech' => 'images/maxtech-light.png',
+            'sinar-jaya' => 'images/sinarjaya-light.png',
+        ];
+
+        foreach ($logoPaths as $slug => $logoPath) {
+            Company::where('slug', $slug)->firstOrFail()->site->update(['logo_path' => $logoPath]);
+        }
+
+        $response = $this->get(route('company.show', 'multipack'))->assertOk();
+
+        foreach ($logoPaths as $logoPath) {
+            $response->assertSee('src="'.asset($logoPath).'"', false);
+        }
+
+        $response->assertDontSee('has-black-outline', false);
+    }
+
     public function test_optional_content_uses_shared_components_and_stays_in_its_own_company(): void
     {
         $this->seed();
@@ -81,7 +122,9 @@ class SubsidiaryPresentationTest extends TestCase
         }
         $response->assertSee('Logo belum tersedia')->assertSee('Dokumentasi belum tersedia')->assertSee('Dokumen belum tersedia');
         $this->get(route('company.show', 'multipack'))->assertDontSee('Konten khusus HTE');
-        $this->get('/')->assertOk()->assertSee('data-unit-grid', false)
+        $homeResponse = $this->get('/')->assertOk()->assertSee('data-unit-grid', false)
             ->assertDontSee('layout-subsidiary', false)->assertDontSee('gp-group-grid', false);
+        $this->assertSame(6, substr_count($homeResponse->getContent(), 'class="pg-logo'));
+        $this->assertSame(4, substr_count($homeResponse->getContent(), 'has-larger-artwork'));
     }
 }
