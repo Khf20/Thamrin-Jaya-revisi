@@ -22,8 +22,11 @@ class ModernWebGuidanceMarkupTest extends TestCase
             ->assertSee('class="tj-logo"', false)
             ->assertSee('images/logo.webp', false)
             ->assertDontSee('tj-cmyk', false)
-            ->assertSeeInOrder(['class="tj-logo"', 'class="tj-brand"', 'Thamrin Jaya<small>Group</small>'], false)
-            ->assertSeeInOrder(['Jelajahi', 'Produk', 'Unit Usaha', 'Telepon'], false)
+            ->assertSee('class="tj-footer__brand-copy"', false)
+            ->assertSee('Menghubungkan keahlian. Menciptakan peluang bersama.')
+            ->assertSee('aria-label="Navigasi footer"', false)
+            ->assertSee('aria-label="Unit usaha"', false)
+            ->assertSee('class="tj-footer__contacts"', false)
             ->assertSee('href="tel:+6282131464648"', false)
             ->getContent();
         $this->assertSame(1, substr_count($homeHtml, 'fetchpriority="high"'));
@@ -52,6 +55,7 @@ class ModernWebGuidanceMarkupTest extends TestCase
             ->assertSee('class="cms-cluster cms-cluster-about-us cms-deferred"', false)
             ->assertSee('class="tj-footer"', false)
             ->assertSee('class="tj-logo"', false)
+            ->assertSee('class="tj-footer__brand-copy"', false)
             ->assertDontSee('tj-cmyk', false)
             ->assertSee('fetchpriority="high"', false)
             ->assertSee('fetchpriority="low"', false);

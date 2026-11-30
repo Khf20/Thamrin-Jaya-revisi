@@ -11,6 +11,39 @@ menuToggle?.addEventListener('click', () => {
     navigation.classList.toggle('is-open', open);
 });
 
+const homeAdminShortcut = document.querySelector('[data-admin-shortcut]');
+if (homeAdminShortcut) {
+    let logoClickCount = 0;
+    let logoClickReset;
+
+    homeAdminShortcut.addEventListener('click', event => {
+        if (
+            event.button !== 0
+            || event.metaKey
+            || event.ctrlKey
+            || event.shiftKey
+            || event.altKey
+            || event.detail === 0
+        ) {
+            return;
+        }
+
+        event.preventDefault();
+        logoClickCount += 1;
+        window.clearTimeout(logoClickReset);
+
+        if (logoClickCount >= 2) {
+            window.location.assign(homeAdminShortcut.dataset.adminShortcut);
+            return;
+        }
+
+        window.scrollTo(0, 0);
+        logoClickReset = window.setTimeout(() => {
+            logoClickCount = 0;
+        }, 450);
+    });
+}
+
 navigation?.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
     navigation.classList.remove('is-open');
     menuToggle?.setAttribute('aria-expanded', 'false');
