@@ -81,7 +81,7 @@ $gxSector = preg_split('/\s*&\s*/', (string) $company?->sector);
     <button type="button" class="gp-carousel-button" data-carousel-next aria-label="Produk berikutnya">→</button>
 </div>
 @endif
-<div @class(['cms-cards', 'gx-product-track' => $subsidiaryLayout]) @if($subsidiaryLayout) data-catalog-track @endif>
+<div id="catalog-track-{{ $section->id }}" @class(['cms-cards', 'gx-product-track' => $subsidiaryLayout]) @if($subsidiaryLayout) data-catalog-track @endif>
 @foreach($records as $product)
 <article class="cms-card" data-category="{{ $product->category }}">
 @php
@@ -117,6 +117,12 @@ $illustration = !$image && $company && in_array($company->illustration, ['boxes'
 </article>
 @endforeach
 </div>
+@if($subsidiaryLayout && $records->isNotEmpty())
+<button type="button" class="gx-catalog-view-toggle" data-catalog-view-toggle aria-expanded="false" aria-controls="catalog-track-{{ $section->id }}" data-expand-label="Lihat semua produk ({{ $records->count() }})" data-collapse-label="Kembali ke carousel" hidden>
+    <span data-catalog-view-label>Lihat semua produk ({{ $records->count() }})</span>
+    <span class="gx-catalog-view-chevron" aria-hidden="true">↓</span>
+</button>
+@endif
 @if($subsidiaryLayout && $productGallery)
 @php
 $galleryTitleId = 'product-gallery-'.$company->slug.'-'.$section->id;

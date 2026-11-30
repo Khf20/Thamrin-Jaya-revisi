@@ -1790,12 +1790,9 @@ dialog.preview-dialog:modal {
 .footer-top > div > a:not(.brand) { color: #4b4060; }
 .footer-top .eyebrow { color: #6d28d9; }
 .footer-bottom { border-top-color: #ded5e9; color: #746b80; }
-.mega-panel {
-    background: linear-gradient(135deg, #fff 0%, color-mix(in srgb, var(--red) 12%, #fff) 100%);
-}
-.cms-public .cms-nav .panel,
-.cms-public .cms-nav .panel .panel {
-    background: linear-gradient(135deg, #fff 0%, color-mix(in srgb, var(--red) 12%, #fff) 100%);
+.mega-panel,
+.mega-menu > .panel {
+    background: linear-gradient(135deg, #fff 0%, #f3edff 100%);
 }
 .cms-public:not(.layout-subsidiary) .cms-footer {
     background: linear-gradient(120deg, color-mix(in srgb, var(--red) 18%, #fff) 0%, #fff 82%);
@@ -1868,6 +1865,49 @@ dialog.preview-dialog:modal {
     scrollbar-color: var(--red) color-mix(in srgb, var(--red) 10%, #fff);
 }
 .layout-subsidiary [data-catalog] .gx-product-track > .cms-card { scroll-snap-align: start; }
+.layout-subsidiary [data-catalog].has-product-view-toggle:not(.is-expanded):not(.is-filtered) .gx-product-track > .cms-card:nth-child(n + 5) { display: none; }
+.layout-subsidiary [data-catalog].is-expanded .gx-product-track {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+    grid-auto-columns: auto;
+    grid-auto-flow: row;
+    justify-content: stretch;
+    overflow-x: visible;
+    scroll-snap-type: none;
+    overscroll-behavior-x: auto;
+    scrollbar-color: auto;
+}
+.layout-subsidiary [data-catalog].is-expanded .gx-product-track > .cms-card { scroll-snap-align: none; }
+.layout-subsidiary .gx-catalog-view-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+    padding: 10px 16px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--red);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color .2s ease, border-color .2s ease;
+}
+.layout-subsidiary .gx-catalog-view-toggle:hover {
+    border-color: color-mix(in srgb, var(--red) 42%, var(--line));
+    background: color-mix(in srgb, var(--red) 8%, #fff);
+}
+.layout-subsidiary .gx-catalog-view-toggle:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 3px;
+}
+.gx-catalog-view-chevron {
+    display: inline-block;
+    transition: transform .2s ease;
+}
+.gx-catalog-view-toggle[aria-expanded=true] .gx-catalog-view-chevron {
+    transform: rotate(180deg);
+}
 .layout-subsidiary .gx-catalog-controls { justify-content: flex-end; margin: 0 0 10px; padding: 0 4px; }
 .layout-subsidiary .gx-catalog-controls .gp-carousel-button { color: var(--red); }
 @media (max-width: 1080px) {
@@ -1886,4 +1926,21 @@ dialog.preview-dialog:modal {
 .showcase-page .sc-bg { background: linear-gradient(135deg, #5b21b6 0%, #a78bfa 48%, #fff 100%); }
 .showcase-page .sc-bg:has(.sc-shapes) + .sc-shade {
     background: linear-gradient(90deg, rgb(44 17 81 / .5), rgb(76 29 149 / .35));
+}
+
+/* Compact footer layout: keep full-width backgrounds while tightening content. */
+.site-footer {
+    padding-block: 40px 16px;
+}
+.footer-top {
+    gap: clamp(20px, 2.8vw, 34px);
+    padding-bottom: 32px;
+}
+.tj-footer {
+    box-sizing: border-box;
+    width: 100%;
+    padding-top: clamp(16px, 2vw, 24px);
+}
+.tj-content {
+    padding-inline: clamp(20px, 2.4vw, 36px);
 }

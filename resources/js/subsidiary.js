@@ -34,12 +34,26 @@ document.querySelectorAll('.layout-subsidiary [data-catalog-track]').forEach(tra
     const controls = catalog?.querySelector('[data-catalog-controls]');
     const previous = controls?.querySelector('[data-carousel-prev]');
     const next = controls?.querySelector('[data-carousel-next]');
-    if (!controls || !previous || !next) return;
+    const viewToggle = catalog?.querySelector('[data-catalog-view-toggle]');
+    const viewLabel = viewToggle?.querySelector('[data-catalog-view-label]');
+    const productFilter = catalog?.querySelector('[data-product-filter]');
+    const allProductsLabel = viewToggle?.dataset.expandLabel;
+    if (!catalog || !controls || !previous || !next) return;
 
     const update = () => {
-        controls.hidden = track.scrollWidth <= track.clientWidth + 1;
+        const isExpanded = catalog.classList.contains('is-expanded');
+        controls.hidden = isExpanded || track.scrollWidth <= track.clientWidth + 1;
         previous.disabled = track.scrollLeft <= 1;
         next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+    };
+    const updateToggleLabel = () => {
+        if (!viewToggle || !viewLabel) return;
+        const matchingCount = [...track.querySelectorAll('.cms-card')].filter(card => !card.hidden).length;
+        const label = !productFilter || productFilter.value === 'all'
+            ? allProductsLabel
+            : `Lihat ${matchingCount} hasil dalam grid`;
+        viewToggle.dataset.expandLabel = label;
+        if (!catalog.classList.contains('is-expanded')) viewLabel.textContent = label;
     };
     const move = direction => {
         const firstCard = [...track.querySelectorAll('.cms-card')].find(card => !card.hidden);
@@ -56,12 +70,29 @@ document.querySelectorAll('.layout-subsidiary [data-catalog-track]').forEach(tra
     next.addEventListener('click', () => move(1));
     track.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
-    catalog.querySelector('[data-product-filter]')?.addEventListener('change', () => {
+    productFilter?.addEventListener('change', event => {
+        catalog.classList.toggle('is-filtered', event.currentTarget.value !== 'all');
         requestAnimationFrame(() => {
             track.scrollTo({ left: 0, behavior: 'instant' });
             update();
+            updateToggleLabel();
         });
     });
+    viewToggle?.addEventListener('click', () => {
+        const isExpanded = viewToggle.getAttribute('aria-expanded') !== 'true';
+        catalog.classList.toggle('is-expanded', isExpanded);
+        viewToggle.setAttribute('aria-expanded', String(isExpanded));
+        viewLabel.textContent = isExpanded ? viewToggle.dataset.collapseLabel : viewToggle.dataset.expandLabel;
+        if (!isExpanded) track.scrollTo({ left: 0, behavior: 'instant' });
+        requestAnimationFrame(update);
+    });
+
+    if (viewToggle) {
+        catalog.classList.add('has-product-view-toggle');
+        viewToggle.hidden = false;
+        updateToggleLabel();
+    }
+
     update();
 });
 
