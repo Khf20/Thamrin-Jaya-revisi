@@ -75,13 +75,7 @@ $gxSector = preg_split('/\s*&\s*/', (string) $company?->sector);
 @break
 @case('products')
 <div data-catalog><label class="filter-label">Kategori<select data-product-filter><option value="all">Semua kategori</option>@foreach($records->pluck('category')->unique() as $category)<option value="{{ $category }}">{{ $category }}</option>@endforeach</select></label>
-@if($subsidiaryLayout)
-<div class="gp-carousel-controls gx-catalog-controls" data-catalog-controls hidden>
-    <button type="button" class="gp-carousel-button" data-carousel-prev aria-label="Produk sebelumnya">←</button>
-    <button type="button" class="gp-carousel-button" data-carousel-next aria-label="Produk berikutnya">→</button>
-</div>
-@endif
-<div @class(['cms-cards', 'gx-product-track' => $subsidiaryLayout]) @if($subsidiaryLayout) data-catalog-track @endif>
+<div class="cms-cards">
 @foreach($records as $product)
 <article class="cms-card" data-category="{{ $product->category }}">
 @php
@@ -89,11 +83,16 @@ $image = \App\Actions\Cms\MediaManager::url($product->image_path);
 $illustration = !$image && $company && in_array($company->illustration, ['boxes', 'carton', 'pouch', 'machine', 'rolls', 'print'], true)
     ? asset('images/'.$company->illustration.'.svg')
     : null;
+$visual = null;
+if (! $image && $subsidiaryLayout) {
+    $visuals = config('subsidiary_visuals.'.($company?->slug ?? ''), config('subsidiary_visuals.default'));
+    $visual = asset($visuals[$loop->index % count($visuals)]);
+}
 @endphp
 @if($image)
 <img src="{{ $image }}" alt="{{ $product->name }}" loading="lazy">
 @elseif($subsidiaryLayout)
-<div class="gx-prod-dummy"><img src="{{ asset('images/products/'.(config('subsidiary_visuals.'.($company?->slug ?? ''), config('subsidiary_visuals.default')))[$loop->index % 4].'.webp') }}" alt="" loading="lazy"><span>Foto belum tersedia</span></div>
+<div class="gx-prod-dummy"><img src="{{ $visual }}" alt="" loading="lazy"><span>Foto belum tersedia</span></div>
 @elseif($illustration)
 <div class="cms-media-fallback"><img src="{{ $illustration }}" alt="Ilustrasi bidang {{ $company->sector }}" loading="lazy"><span>Ilustrasi bidang</span></div>
 @endif
@@ -188,7 +187,7 @@ $processIcon = match (true) {
 @if($processImage)<img src="{{ $processImage }}" alt="{{ $record->image_alt ?: $record->title }}" loading="lazy">@endif
 <p>{{ $record->description }}</p>
 </div>
-<div class="pz-marker" aria-hidden="true"><svg class="pz-icon cms-process-icon" viewBox="0 0 24 24">
+<div class="pz-marker" aria-hidden="true"><svg class="pz-icon" viewBox="0 0 24 24">
 @switch($processIcon)
 @case('marketing')
 <path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>
@@ -220,11 +219,6 @@ $processIcon = match (true) {
 @if($image = \App\Actions\Cms\MediaManager::url($record->image_path))<img src="{{ $image }}" alt="{{ $record->image_alt ?: $record->title }}" loading="lazy">@endif
 @if($company?->is_demo || Str::contains(Str::lower($record->description), ['contoh', 'dapat disesuaikan']))<p class="demo-note">Contoh proses, belum diverifikasi sebagai proses resmi.</p>@endif
 @endif
-@if($subsidiaryLayout && $section->type === 'process')
-<svg class="cms-process-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <circle cx="5" cy="12" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><path d="m6.5 10.5 4-4M13.5 6.5l4 4m0 3-4 4m-3 0-4-4"/>
-</svg>
-@endif
 <span class="cms-number">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><h3>{{ $record->title }}</h3><p class="cms-copy">{{ $record->description }}</p>
 </li>
 @endforeach
@@ -237,9 +231,14 @@ $processIcon = match (true) {
 @foreach($records as $service)
 @php
 $gxImg = \App\Actions\Cms\MediaManager::url($service->image_path);
+$gxVisual = null;
+if (! $gxImg) {
+    $visuals = config('subsidiary_visuals.'.($company?->slug ?? ''), config('subsidiary_visuals.default'));
+    $gxVisual = asset($visuals[$loop->index % count($visuals)]);
+}
 @endphp
 <article class="gx-service" id="{{ $sectionAnchor }}-service-{{ $service->id }}">
-<div class="gx-service-media">@if($gxImg)<img src="{{ $gxImg }}" alt="{{ $service->name }}" loading="lazy">@else<img class="is-dummy" src="{{ asset('images/products/'.(config('subsidiary_visuals.'.($company?->slug ?? ''), config('subsidiary_visuals.default')))[$loop->index % 4].'.webp') }}" alt="" loading="lazy"><span class="gx-tag">Foto belum tersedia</span>@endif</div>
+<div class="gx-service-media">@if($gxImg)<img src="{{ $gxImg }}" alt="{{ $service->name }}" loading="lazy">@else<img class="is-dummy" src="{{ $gxVisual }}" alt="" loading="lazy"><span class="gx-tag">Foto belum tersedia</span>@endif</div>
 <div class="gx-service-body"><span class="gx-tag is-solid">{{ $company?->sector }}</span><h3>{{ $service->name }}</h3>@if($service->description)<p class="cms-copy">{{ $service->description }}</p>@endif
 @if($footerWhatsapp)<a class="button cms-service-wa" href="https://wa.me/{{ $footerWhatsapp }}?text={{ urlencode('Halo '.$site->resolvedName().', saya tertarik dengan layanan '.$service->name.'. Mohon informasinya.') }}" target="_blank" rel="noopener noreferrer">Tanya via WhatsApp <span aria-hidden="true">↗</span></a>@endif</div>
 </article>@endforeach

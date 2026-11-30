@@ -28,7 +28,7 @@ $gxContact = $contactEmail ?: ($contact['phone'] ?? null);
 </div>
 @php($gxIllustration = !$gxBg && $company && in_array($company->illustration, ['boxes', 'carton', 'pouch', 'machine', 'rolls', 'print'], true) ? asset('images/'.$company->illustration.'.svg') : null)
 @if($gxIllustration)<img class="gx-illustration" src="{{ $gxIllustration }}" alt="Ilustrasi bidang {{ $company->sector }}" @if($loop->first) fetchpriority="high" decoding="async" @else fetchpriority="low" loading="lazy" decoding="async" @endif>@endif
-<div class="gx-photos" aria-hidden="true"><img src="{{ asset('images/products/'.$gxVisuals[0].'.webp') }}" alt="" @if($loop->first) fetchpriority="high" decoding="async" @else fetchpriority="low" loading="lazy" decoding="async" @endif><img src="{{ asset('images/products/'.$gxVisuals[1].'.webp') }}" alt="" @if($loop->first) decoding="async" @else fetchpriority="low" loading="lazy" decoding="async" @endif></div>
+<div class="gx-photos" aria-hidden="true"><img src="{{ asset($gxVisuals[0]) }}" alt="" @if($loop->first) fetchpriority="high" decoding="async" @else fetchpriority="low" loading="lazy" decoding="async" @endif><img src="{{ asset($gxVisuals[1]) }}" alt="" @if($loop->first) decoding="async" @else fetchpriority="low" loading="lazy" decoding="async" @endif></div>
 </div>
 @empty
 <div class="cms-hero-slide gx-slide"><div class="cms-hero-copy gx-copy"><h1>{{ $section->title ?: $page->title }}</h1></div></div>

@@ -34,11 +34,6 @@ class SyncCompanyProfilesTest extends TestCase
                 ->items()->active()->count(),
         );
         $this->get('/')->assertOk()->assertSee($globalindoExpected['gateway_image_path'], false);
-        $this->get(route('company.show', 'globalindo'))
-            ->assertSee('Galeri Produk')
-            ->assertSee('images/products/globalindo/02-utama-IMG_4577-edit.webp', false)
-            ->assertSee('images/products/globalindo/55-utama-IMG_4598-edit.webp', false)
-            ->assertSee('Lihat 71 foto produk lainnya');
 
         $maxtech = Company::where('slug', 'maxtech')->firstOrFail();
         $this->assertFalse($maxtech->is_demo);
@@ -49,6 +44,7 @@ class SyncCompanyProfilesTest extends TestCase
         $this->assertSame(3, $maxtech->products()->active()->count());
         $this->assertFalse($maxtech->products()->where('name', 'Layanan Jasa Service & Sparepart')->exists());
         $this->assertTrue($maxtech->services()->where('services.slug', 'machine-service-spare-parts')->exists());
+        $this->assertSame('images/drive-maxtech-plant-01.webp', $maxtech->services()->where('services.slug', 'machine-service-spare-parts')->firstOrFail()->image_path);
         $this->assertSame(0, $maxtech->processSteps()->active()->count());
         $this->assertSame('images/maxtech-company-building.webp', $maxtech->gateway_image_path);
         $maxtechPage = $maxtech->site->pages()->where('slug', 'services')->firstOrFail();
@@ -104,6 +100,12 @@ class SyncCompanyProfilesTest extends TestCase
             ->assertSee('images/products/hte/IMG_4912-edit.webp', false)
             ->assertSee('images/products/hte/IMG_4924-edit.webp', false)
             ->assertDontSee('images/products/hte/IMG_4905-edit.webp', false);
+
+        $this->get(route('company.show', 'globalindo'))
+            ->assertSee('Galeri Produk')
+            ->assertSee('images/products/globalindo/02-utama-IMG_4577-edit.webp', false)
+            ->assertSee('images/products/globalindo/55-utama-IMG_4598-edit.webp', false)
+            ->assertSee('Lihat 71 foto produk lainnya');
 
         foreach (['maxtech', 'hte-rotopack', 'multipack', 'sinar-jaya', 'top-printing'] as $slug) {
             $company = Company::where('slug', $slug)->firstOrFail();
