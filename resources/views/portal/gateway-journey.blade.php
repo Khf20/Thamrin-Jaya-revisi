@@ -113,7 +113,7 @@ $photo = \App\Actions\Cms\MediaManager::url($unit->gateway_image_path ?: $unit->
 @endphp
 <article class="pg-card" id="company-{{ $unit->id }}" style="--c: {{ $accent }}; --n: {{ $loop->index % 3 }}" data-reveal>
 <div class="pg-photo"><img src="{{ $photo }}" alt="{{ $unit->sector }}" width="640" height="400" loading="lazy" decoding="async"></div>
-<div @class(['pg-logo', 'is-dark' => $unit->site?->appearance() !== 'light'])>@if($logo)<img src="{{ $logo }}" alt="{{ $unit->site->logo_alt ?: $unit->name }}" loading="lazy">@else<span aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($unit->short_name, 0, 2)) }}</span>@endif</div>
+<div @class(['pg-logo', 'is-dark' => $unit->site?->appearance() !== 'light', 'has-larger-artwork' => in_array($unit->slug, ['multipack', 'hte-rotopack', 'maxtech', 'sinar-jaya'], true)])>@if($logo)<img src="{{ $logo }}" alt="{{ $unit->site->logo_alt ?: $unit->name }}" loading="lazy">@else<span aria-hidden="true">{{ \Illuminate\Support\Str::upper(\Illuminate\Support\Str::substr($unit->short_name, 0, 2)) }}</span>@endif</div>
 <div class="pg-body">
 <span class="pg-no" aria-hidden="true">{{ $pad($loop->iteration) }}</span>
 <span class="pg-sector">{{ $unit->sector }}</span>

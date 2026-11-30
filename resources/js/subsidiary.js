@@ -29,6 +29,42 @@ document.querySelectorAll('.layout-subsidiary .cms-hero').forEach(hero => {
     update();
 });
 
+document.querySelectorAll('.layout-subsidiary [data-catalog-track]').forEach(track => {
+    const catalog = track.closest('[data-catalog]');
+    const controls = catalog?.querySelector('[data-catalog-controls]');
+    const previous = controls?.querySelector('[data-carousel-prev]');
+    const next = controls?.querySelector('[data-carousel-next]');
+    if (!controls || !previous || !next) return;
+
+    const update = () => {
+        controls.hidden = track.scrollWidth <= track.clientWidth + 1;
+        previous.disabled = track.scrollLeft <= 1;
+        next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 1;
+    };
+    const move = direction => {
+        const firstCard = [...track.querySelectorAll('.cms-card')].find(card => !card.hidden);
+        const gap = Number.parseFloat(getComputedStyle(track).columnGap) || 0;
+        const distance = firstCard ? firstCard.getBoundingClientRect().width + gap : track.clientWidth;
+
+        track.scrollBy({
+            left: distance * direction,
+            behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        });
+    };
+
+    previous.addEventListener('click', () => move(-1));
+    next.addEventListener('click', () => move(1));
+    track.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    catalog.querySelector('[data-product-filter]')?.addEventListener('change', () => {
+        requestAnimationFrame(() => {
+            track.scrollTo({ left: 0, behavior: 'instant' });
+            update();
+        });
+    });
+    update();
+});
+
 // A product inquiry must leave the modal before navigating to the contact cluster.
 document.querySelectorAll('.layout-subsidiary dialog .preview-content a[href*="#cluster-contact"]').forEach(link => {
     link.addEventListener('click', () => link.closest('dialog').close());

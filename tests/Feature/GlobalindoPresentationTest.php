@@ -84,6 +84,8 @@ class GlobalindoPresentationTest extends TestCase
 
         $response = $this->get(route('company.show', 'globalindo'))->assertOk()
             ->assertSee('gp-product-detail-image', false)
+            ->assertSee('data-catalog-track', false)->assertSee('data-catalog-controls', false)
+            ->assertSee('cms-process-icon', false)
             ->assertSee('href="'.route('company.show', 'globalindo').'#cluster-contact-contact"', false);
         $this->assertSame(2, substr_count($response->getContent(), 'src="'.url('/storage/media/images/product.png').'"'));
     }

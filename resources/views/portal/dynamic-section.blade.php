@@ -75,7 +75,13 @@ $gxSector = preg_split('/\s*&\s*/', (string) $company?->sector);
 @break
 @case('products')
 <div data-catalog><label class="filter-label">Kategori<select data-product-filter><option value="all">Semua kategori</option>@foreach($records->pluck('category')->unique() as $category)<option value="{{ $category }}">{{ $category }}</option>@endforeach</select></label>
-<div class="cms-cards">
+@if($subsidiaryLayout)
+<div class="gp-carousel-controls gx-catalog-controls" data-catalog-controls hidden>
+    <button type="button" class="gp-carousel-button" data-carousel-prev aria-label="Produk sebelumnya">←</button>
+    <button type="button" class="gp-carousel-button" data-carousel-next aria-label="Produk berikutnya">→</button>
+</div>
+@endif
+<div @class(['cms-cards', 'gx-product-track' => $subsidiaryLayout]) @if($subsidiaryLayout) data-catalog-track @endif>
 @foreach($records as $product)
 <article class="cms-card" data-category="{{ $product->category }}">
 @php
@@ -182,7 +188,7 @@ $processIcon = match (true) {
 @if($processImage)<img src="{{ $processImage }}" alt="{{ $record->image_alt ?: $record->title }}" loading="lazy">@endif
 <p>{{ $record->description }}</p>
 </div>
-<div class="pz-marker" aria-hidden="true"><svg class="pz-icon" viewBox="0 0 24 24">
+<div class="pz-marker" aria-hidden="true"><svg class="pz-icon cms-process-icon" viewBox="0 0 24 24">
 @switch($processIcon)
 @case('marketing')
 <path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>
@@ -213,6 +219,11 @@ $processIcon = match (true) {
 @if($section->type === 'process' && $subsidiaryLayout)
 @if($image = \App\Actions\Cms\MediaManager::url($record->image_path))<img src="{{ $image }}" alt="{{ $record->image_alt ?: $record->title }}" loading="lazy">@endif
 @if($company?->is_demo || Str::contains(Str::lower($record->description), ['contoh', 'dapat disesuaikan']))<p class="demo-note">Contoh proses, belum diverifikasi sebagai proses resmi.</p>@endif
+@endif
+@if($subsidiaryLayout && $section->type === 'process')
+<svg class="cms-process-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <circle cx="5" cy="12" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="19" cy="12" r="2"/><circle cx="12" cy="19" r="2"/><path d="m6.5 10.5 4-4M13.5 6.5l4 4m0 3-4 4m-3 0-4-4"/>
+</svg>
 @endif
 <span class="cms-number">{{ str_pad((string) $loop->iteration, 2, '0', STR_PAD_LEFT) }}</span><h3>{{ $record->title }}</h3><p class="cms-copy">{{ $record->description }}</p>
 </li>
